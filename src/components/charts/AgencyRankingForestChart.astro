@@ -1,0 +1,435 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import chartData from '../../data/agency-accuracy-2026/charts.json';
+
+const payload = JSON.stringify({
+  agencies: chartData.agency_ranking,
+  mean: chartData.industry_mean_mae,
+  variance: chartData.variance_decomp,
+});
+---
+
+<PlotterFrame
+  figId="FIG. 02"
+  title="НАИВНАТА КЛАСАЦИЯ НАКАЗВА АКТИВНИТЕ АГЕНЦИИ; МОДЕЛЪТ ИЗРАВНЯВА ВОДЕЩАТА ТРОЙКА"
+  caption="Сурова срещу коригирана MAE (пр.п.) с 90% доверителен интервал — контрол за трудност на вота, дни до изборите, брой партии и тип метрика (n = 307). Превключете подредбата, за да видите разликата."
+  source="Бейсов йерархичен Student-t модел върху log(MAE) в PyMC (0 дивергенции, max R-hat = 1,009)"
+  wide={true}
+>
+  <div slot="controls" class="lab-controls" id="ar-controls">
+    <button type="button" class="lab-btn active" data-sort="adj" aria-pressed="true">
+      Коригирана MAE (Бейсов модел)
+    </button>
+    <button type="button" class="lab-btn" data-sort="raw" aria-pressed="false">
+      Сурова MAE (наивна)
+    </button>
+  </div>
+
+  <div class="ar-legend mono">
+    <span class="ar-leg"><i class="ar-ci ci-top"></i> Коригирана MAE (под средното, 90% инт.)</span>
+    <span class="ar-leg"><i class="ar-ci ci-mid"></i> Близо до средното / малка извадка</span>
+    <span class="ar-leg"><i class="ar-ci ci-high"></i> Над средната грешка</span>
+    <span class="ar-leg"><i class="ar-hollow"></i> Сурова MAE (некоригирана)</span>
+  </div>
+
+  <div class="svg-chart-wrap" id="ar-wrap">
+    <svg
+      id="ar-svg"
+      class="svg-chart"
+      viewBox="0 0 880 480"
+      role="img"
+      aria-label="Сравнение на суровата и Бейсово коригираната грешка на 15 български социологически агенции"
+    ></svg>
+    <div id="ar-tooltip" class="chart-tooltip"></div>
+  </div>
+</PlotterFrame>
+
+<style>
+  .ar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.15rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.71rem;
+    color: var(--ink-secondary);
+  }
+  .ar-leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+  .ar-ci {
+    width: 16px;
+    height: 4px;
+    border-radius: 2px;
+    display: inline-block;
+  }
+  .ci-top {
+    background: var(--pen-teal);
+  }
+  .ci-mid {
+    background: var(--pen-blue);
+  }
+  .ci-high {
+    background: var(--pen-rust);
+  }
+  .ar-hollow {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    border: 2px solid var(--ink-secondary);
+    background: var(--bg-elevated);
+    display: inline-block;
+  }
+</style>
+
+<script define:vars={{ payload }}>
+  (function () {
+    const DATA = JSON.parse(payload);
+    const svg = document.getElementById('ar-svg');
+    const wrap = document.getElementById('ar-wrap');
+    const tooltip = document.getElementById('ar-tooltip');
+    const controls = document.getElementById('ar-controls');
+    if (!svg || !wrap || !tooltip) return;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 880;
+    const H = 480;
+    let sortBy = 'adj';
+
+    function fmt(n, d = 2) {
+      return Number(n).toFixed(d).replace('.', ',');
+    }
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.classList.add('visible');
+      const rect = wrap.getBoundingClientRect();
+      const tw = tooltip.offsetWidth || 220;
+      const th = tooltip.offsetHeight || 84;
+      let left = evt.clientX - rect.left + 14;
+      let top = evt.clientY - rect.top - th - 10;
+      if (left + tw > rect.width - 8) left = evt.clientX - rect.left - tw - 14;
+      if (left < 8) left = 8;
+      if (top < 8) top = evt.clientY - rect.top + 16;
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+    }
+
+    function hideTip() {
+      tooltip.classList.remove('visible');
+    }
+
+    function render() {
+      svg.innerHTML = '';
+      const rows = DATA.agencies
+        .slice()
+        .sort((a, b) => (sortBy === 'adj' ? a.rank_adj - b.rank_adj : a.rank_raw - b.rank_raw));
+
+      const ml = 196;
+      const mr = 212;
+      const mt = 32;
+      const mb = 44;
+      const pw = W - ml - mr;
+      const ph = H - mt - mb;
+      const xMin = 0.8;
+      const xMax = 5.6;
+      const xS = (v) => ml + ((v - xMin) / (xMax - xMin)) * pw;
+      const rowH = ph / rows.length;
+
+      // Grid ticks
+      [1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5].forEach((t) => {
+        const x = xS(t);
+        svg.appendChild(
+          el('line', {
+            x1: x,
+            y1: mt,
+            x2: x,
+            y2: mt + ph,
+            stroke: 'var(--border)',
+            'stroke-width': 0.75,
+            'stroke-dasharray': '2,3',
+          })
+        );
+        svg.appendChild(
+          el(
+            'text',
+            {
+              x,
+              y: mt + ph + 18,
+              'text-anchor': 'middle',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10.5,
+            },
+            fmt(t, 1)
+          )
+        );
+      });
+
+      // Baseline
+      svg.appendChild(
+        el('line', {
+          x1: ml,
+          y1: mt + ph,
+          x2: ml + pw,
+          y2: mt + ph,
+          stroke: 'var(--border-strong)',
+          'stroke-width': 1,
+        })
+      );
+
+      // Industry mean vertical dashed line (2.27)
+      const xMean = xS(DATA.mean);
+      svg.appendChild(
+        el('line', {
+          x1: xMean,
+          y1: mt - 4,
+          x2: xMean,
+          y2: mt + ph,
+          stroke: 'var(--ink-secondary)',
+          'stroke-width': 1.3,
+          'stroke-dasharray': '4,3',
+        })
+      );
+      svg.appendChild(
+        el('rect', {
+          x: xMean - 78,
+          y: mt - 24,
+          width: 156,
+          height: 19,
+          rx: 2,
+          fill: 'var(--bg-elevated)',
+          stroke: 'var(--border)',
+          'stroke-width': 1,
+        })
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: xMean,
+            y: mt - 11,
+            'text-anchor': 'middle',
+            fill: 'var(--ink)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9.8,
+            'font-weight': '600',
+          },
+          `Средно за бранша: ${fmt(DATA.mean)} пр.п.`
+        )
+      );
+
+      // Right column header
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: ml + pw + 16,
+            y: mt - 10,
+            fill: 'var(--ink)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9.8,
+            'font-weight': '600',
+          },
+          'Кориг. MAE [90% инт.] | Сурова'
+        )
+      );
+
+      // Variance decomposition inset box (bottom-right of plot area)
+      const vx = xS(3.95);
+      const vy = mt + ph - 122;
+      svg.appendChild(
+        el('rect', {
+          x: vx,
+          y: vy,
+          width: 162,
+          height: 76,
+          rx: 2,
+          fill: 'var(--bg-elevated)',
+          stroke: 'var(--border)',
+          'stroke-width': 1,
+          opacity: 0.96,
+        })
+      );
+      svg.appendChild(
+        el('text', { x: vx + 81, y: vy + 15, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-family': 'var(--font-sans)', 'font-size': 9.5, 'font-weight': '700' }, 'Разлагане на дисперсията')
+      );
+      svg.appendChild(
+        el('text', { x: vx + 81, y: vy + 27, 'text-anchor': 'middle', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 8.5 }, '(йерархичен модел)')
+      );
+      svg.appendChild(
+        el('text', { x: vx + 10, y: vy + 43, fill: 'var(--ink)', 'font-family': 'var(--font-mono)', 'font-size': 9.2 }, `• Кои са изборите: ${fmt(DATA.variance.election, 1)}%`)
+      );
+      svg.appendChild(
+        el('text', { x: vx + 10, y: vy + 56, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-mono)', 'font-size': 9.2 }, `• Шум на анкетата: ${fmt(DATA.variance.noise, 1)}%`)
+      );
+      svg.appendChild(
+        el('text', { x: vx + 10, y: vy + 69, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-mono)', 'font-size': 9.2 }, `• Разлика агенции: ${fmt(DATA.variance.agency, 1)}%`)
+      );
+
+      // X axis title
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: ml + pw / 2,
+            y: H - 6,
+            'text-anchor': 'middle',
+            fill: 'var(--ink-muted)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 10.5,
+          },
+          'Средна абсолютна грешка — MAE (пр.п., по-ниско = по-точно)'
+        )
+      );
+
+      // Rows
+      rows.forEach((d, i) => {
+        const yC = mt + i * rowH + rowH / 2;
+        const col =
+          d.tier === 'top' ? 'var(--pen-teal)' : d.tier === 'high' ? 'var(--pen-rust)' : 'var(--pen-blue)';
+        const isBold = d.tier === 'top' || d.name === 'Барометър България';
+
+        const g = el('g', { style: 'cursor:pointer' });
+
+        const hit = el('rect', {
+          x: 4,
+          y: mt + i * rowH + 1,
+          width: W - 8,
+          height: rowH - 2,
+          fill: 'transparent',
+          rx: 2,
+        });
+        g.appendChild(hit);
+
+        // Agency rank & name
+        const shownRank = sortBy === 'adj' ? d.rank_adj : d.rank_raw;
+        g.appendChild(
+          el(
+            'text',
+            {
+              x: ml - 12,
+              y: yC + 4,
+              'text-anchor': 'end',
+              fill: 'var(--ink)',
+              'font-family': 'var(--font-sans)',
+              'font-size': 11.5,
+              'font-weight': isBold ? '600' : '400',
+            },
+            `${shownRank}. ${d.name} (n=${d.n})`
+          )
+        );
+
+        // Dotted connector from adjusted MAE to raw MAE
+        g.appendChild(
+          el('line', {
+            x1: xS(d.adj_mae),
+            y1: yC,
+            x2: xS(d.raw_mae),
+            y2: yC,
+            stroke: 'var(--ink-muted)',
+            'stroke-width': 1.2,
+            'stroke-dasharray': '2,3',
+            opacity: 0.75,
+          })
+        );
+
+        // 90% CI thick bar
+        g.appendChild(
+          el('line', {
+            x1: xS(d.lo),
+            y1: yC,
+            x2: xS(d.hi),
+            y2: yC,
+            stroke: col,
+            'stroke-width': 4,
+            'stroke-linecap': 'round',
+          })
+        );
+
+        // Raw MAE hollow circle
+        g.appendChild(
+          el('circle', {
+            cx: xS(d.raw_mae),
+            cy: yC,
+            r: 4.5,
+            fill: 'var(--bg-elevated)',
+            stroke: 'var(--ink-secondary)',
+            'stroke-width': 1.8,
+          })
+        );
+
+        // Adjusted MAE solid circle
+        g.appendChild(
+          el('circle', {
+            cx: xS(d.adj_mae),
+            cy: yC,
+            r: 4.8,
+            fill: col,
+            stroke: 'var(--bg-elevated)',
+            'stroke-width': 1.4,
+          })
+        );
+
+        // Right-side numbers
+        g.appendChild(
+          el(
+            'text',
+            {
+              x: ml + pw + 16,
+              y: yC + 4,
+              fill: isBold ? 'var(--ink)' : 'var(--ink-secondary)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10,
+              'font-weight': isBold ? '700' : '400',
+            },
+            `${fmt(d.adj_mae)} [${fmt(d.lo)}–${fmt(d.hi)}]  сур: ${fmt(d.raw_mae)}`
+          )
+        );
+
+        const shift = d.rank_raw - d.rank_adj;
+        const shiftTxt = shift > 0 ? `+${shift} места` : shift < 0 ? `${shift} места` : 'без промяна';
+        const tipHtml = `<strong>${d.name}</strong> (кориг. #${d.rank_adj}, сурово #${d.rank_raw} · ${shiftTxt})<br/>
+          Кориг. MAE: <strong>${fmt(d.adj_mae)} пр.п.</strong> [90% инт.: ${fmt(d.lo)}–${fmt(d.hi)}]<br/>
+          Сурова MAE: <strong>${fmt(d.raw_mae)}</strong> · MAE ≤14 д.: <strong>${fmt(d.late_mae)}</strong><br/>
+          Анкети: ${d.n} (${d.elections} избора) · мед. хоризонт: ${d.med_days} д. · дял в 2026: ${d.pct_2026}%<br/>
+          Множител: <strong>${fmt(d.mult)}×</strong> · P(под средното): <strong>${d.p_below}%</strong>`;
+
+        g.addEventListener('mouseenter', (evt) => {
+          hit.setAttribute('fill', 'var(--pen-teal-soft)');
+          showTip(evt, tipHtml);
+        });
+        g.addEventListener('mousemove', (evt) => showTip(evt, tipHtml));
+        g.addEventListener('mouseleave', () => {
+          hit.setAttribute('fill', 'transparent');
+          hideTip();
+        });
+
+        svg.appendChild(g);
+      });
+    }
+
+    controls.querySelectorAll('.lab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        controls.querySelectorAll('.lab-btn').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        sortBy = btn.dataset.sort;
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>

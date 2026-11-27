@@ -1,0 +1,85 @@
+---
+import { UI, type Lang } from '../i18n/ui';
+
+interface RefItem {
+  citation: string;
+  url?: string;
+}
+
+interface Props {
+  items: RefItem[];
+  lang?: Lang;
+}
+
+const { items, lang = 'bg' } = Astro.props;
+const t = UI[lang].references;
+---
+
+<section class="references-section" aria-label={t.aria}>
+  <div class="section-head">
+    <h2>{t.heading}</h2>
+    <span class="mono ref-count">{t.countLabel(items.length)}</span>
+  </div>
+  <ol class="ref-list">
+    {items.map((item, idx) => (
+      <li class="ref-item">
+        <span class="ref-idx mono">[{String(idx + 1).padStart(2, '0')}]</span>
+        <span class="ref-text">
+          {item.citation}{' '}
+          {item.url && (
+            <a href={item.url} target="_blank" rel="noopener" class="mono ref-link">
+              {t.linkLabel}
+            </a>
+          )}
+        </span>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .references-section {
+    margin-top: 3.5rem;
+    padding-top: 1.5rem;
+  }
+
+  .ref-count {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .ref-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .ref-item {
+    display: grid;
+    grid-template-columns: 2.6rem 1fr;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  .ref-idx {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    padding-top: 0.1rem;
+  }
+
+  .ref-link {
+    font-size: 0.74rem;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .ref-link:hover {
+    text-decoration: underline;
+  }
+</style>

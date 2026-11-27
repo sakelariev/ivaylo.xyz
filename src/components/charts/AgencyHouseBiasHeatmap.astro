@@ -1,0 +1,421 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import chartData from '../../data/agency-accuracy-2026/charts.json';
+
+const payload = JSON.stringify(chartData.house_bias);
+---
+
+<PlotterFrame
+  figId="FIG. 03"
+  title="ТРАЙНИ ПАРТИЙНИ ПРОФИЛИ (HOUSE EFFECTS, 2017–2026)"
+  caption="Средно отклонение (пр.п.) спрямо останалите агенции в същите парламентарни и европейски избори. Синьо = над колегите; червено = под колегите. Цветовата скала е ограничена до ±3,5 пр.п., за да не доминира Барометър (+6,99 за ГЕРБ–СДС)."
+  source="Канонична база данни (2016–2026) · Клетки с n < 2 са „—“"
+  wide={true}
+>
+  <div slot="controls" class="lab-controls" id="hb-controls">
+    <button type="button" class="lab-btn active" data-filter="all" aria-pressed="true">
+      Всички клетки
+    </button>
+    <button type="button" class="lab-btn" data-filter="stable" aria-pressed="false">
+      Акцент: 2016–2021 vs 2022–2026
+    </button>
+  </div>
+
+  <div class="svg-chart-wrap" id="hb-wrap">
+    <svg
+      id="hb-svg"
+      class="svg-chart"
+      viewBox="0 0 880 460"
+      role="img"
+      aria-label="Топлинна карта на партийните отклонения на 10 социологически агенции спрямо колегите им"
+    ></svg>
+    <div id="hb-tooltip" class="chart-tooltip"></div>
+  </div>
+</PlotterFrame>
+
+<script define:vars={{ payload }}>
+  (function () {
+    const DATA = JSON.parse(payload);
+    const svg = document.getElementById('hb-svg');
+    const wrap = document.getElementById('hb-wrap');
+    const tooltip = document.getElementById('hb-tooltip');
+    const controls = document.getElementById('hb-controls');
+    if (!svg || !wrap || !tooltip) return;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 880;
+    const H = 460;
+    let filterMode = 'all';
+
+    function fmtSigned(n) {
+      const s = Math.abs(n).toFixed(2).replace('.', ',');
+      if (n > 0) return '+' + s;
+      if (n < 0) return '−' + s;
+      return '0,00';
+    }
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.classList.add('visible');
+      const rect = wrap.getBoundingClientRect();
+      const tw = tooltip.offsetWidth || 220;
+      const th = tooltip.offsetHeight || 72;
+      let left = evt.clientX - rect.left + 14;
+      let top = evt.clientY - rect.top - th - 10;
+      if (left + tw > rect.width - 8) left = evt.clientX - rect.left - tw - 14;
+      if (left < 8) left = 8;
+      if (top < 8) top = evt.clientY - rect.top + 16;
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+    }
+
+    function hideTip() {
+      tooltip.classList.remove('visible');
+    }
+
+    // Diverging RdBu color mapping clamped to [-3.5, +3.5]
+    function cellColor(val, isDark) {
+      const clamp = Math.max(-3.5, Math.min(3.5, val)) / 3.5; // -1..+1
+      const t = Math.abs(clamp);
+      if (isDark) {
+        if (clamp >= 0) {
+          // Neutral #1b242e -> bright cobalt #2f6dd0
+          const r = Math.round(27 + (47 - 27) * t);
+          const g = Math.round(36 + (109 - 36) * t);
+          const b = Math.round(46 + (208 - 46) * t);
+          return `rgb(${r},${g},${b})`;
+        } else {
+          // Neutral #1b242e -> deep crimson #c93b42
+          const r = Math.round(27 + (201 - 27) * t);
+          const g = Math.round(36 + (59 - 36) * t);
+          const b = Math.round(46 + (66 - 46) * t);
+          return `rgb(${r},${g},${b})`;
+        }
+      } else {
+        if (clamp >= 0) {
+          // Paper neutral #f3f1eb -> strong blue #2456b8
+          const r = Math.round(243 + (36 - 243) * t);
+          const g = Math.round(241 + (86 - 241) * t);
+          const b = Math.round(235 + (184 - 235) * t);
+          return `rgb(${r},${g},${b})`;
+        } else {
+          // Paper neutral #f3f1eb -> strong crimson #b9242c
+          const r = Math.round(243 + (185 - 243) * t);
+          const g = Math.round(241 + (36 - 241) * t);
+          const b = Math.round(235 + (44 - 235) * t);
+          return `rgb(${r},${g},${b})`;
+        }
+      }
+    }
+
+    function render() {
+      svg.innerHTML = '';
+      const isDark = document.documentElement.dataset.theme === 'dark';
+
+      const ml = 160;
+      const mr = 94;
+      const mt = 48;
+      const mb = 56;
+      const pw = W - ml - mr;
+      const ph = H - mt - mb;
+
+      const nCols = DATA.cols.length;
+      const nRows = DATA.rows.length;
+      const cw = pw / nCols;
+      const ch = ph / nRows;
+
+      // Column headers
+      DATA.cols.forEach((colName, c) => {
+        const cx = ml + c * cw + cw / 2;
+        const lines =
+          colName === 'ПП / ДБ / ПП–ДБ'
+            ? ['ПП / ДБ /', 'ПП–ДБ']
+            : colName === 'БСП / БСП–ОЛ'
+              ? ['БСП /', 'БСП–ОЛ']
+              : colName === 'ДПС / ДПС–НН'
+                ? ['ДПС /', 'ДПС–НН']
+                : colName === 'Прогресивна БГ (2026)'
+                  ? ['Прогресивна', 'БГ (2026)']
+                  : [colName];
+        lines.forEach((ln, li) => {
+          svg.appendChild(
+            el(
+              'text',
+              {
+                x: cx,
+                y: lines.length === 1 ? mt - 12 : mt - 20 + li * 13,
+                'text-anchor': 'middle',
+                fill: 'var(--ink)',
+                'font-family': 'var(--font-sans)',
+                'font-size': 10.5,
+                'font-weight': '700',
+              },
+              ln
+            )
+          );
+        });
+      });
+
+      // Cells
+      DATA.rows.forEach((row, r) => {
+        const ry = mt + r * ch;
+
+        // Row label
+        svg.appendChild(
+          el(
+            'text',
+            {
+              x: ml - 12,
+              y: ry + ch / 2 + 4,
+              'text-anchor': 'end',
+              fill: 'var(--ink)',
+              'font-family': 'var(--font-sans)',
+              'font-size': 11.5,
+              'font-weight': '500',
+            },
+            row.agency
+          )
+        );
+
+        row.cells.forEach((cell, c) => {
+          const cx = ml + c * cw;
+          const key = `${row.agency}|${DATA.cols[c]}`;
+          const stab = DATA.stability[key];
+          const dimmed = filterMode === 'stable' && !stab;
+
+          const g = el('g', { style: 'cursor:pointer' });
+
+          if (!cell) {
+            g.appendChild(
+              el('rect', {
+                x: cx + 1.5,
+                y: ry + 1.5,
+                width: cw - 3,
+                height: ch - 3,
+                fill: 'var(--bg-subtle)',
+                opacity: dimmed ? 0.25 : 0.7,
+                rx: 1.5,
+              })
+            );
+            g.appendChild(
+              el(
+                'text',
+                {
+                  x: cx + cw / 2,
+                  y: ry + ch / 2 + 4,
+                  'text-anchor': 'middle',
+                  fill: 'var(--ink-muted)',
+                  'font-family': 'var(--font-mono)',
+                  'font-size': 11,
+                  opacity: dimmed ? 0.3 : 1,
+                },
+                '—'
+              )
+            );
+            svg.appendChild(g);
+            return;
+          }
+
+          const [val, n] = cell;
+          const bg = cellColor(val, isDark);
+          const strongText = Math.abs(val) >= 2.0 ? '#ffffff' : isDark ? '#eae6dc' : '#14191f';
+          const subText = Math.abs(val) >= 2.0 ? 'rgba(255,255,255,0.82)' : isDark ? 'rgba(234,230,220,0.68)' : 'rgba(20,25,31,0.62)';
+
+          const rect = el('rect', {
+            x: cx + 1.5,
+            y: ry + 1.5,
+            width: cw - 3,
+            height: ch - 3,
+            fill: bg,
+            opacity: dimmed ? 0.18 : 1,
+            stroke: stab && filterMode === 'stable' ? 'var(--ink)' : 'var(--bg-elevated)',
+            'stroke-width': stab && filterMode === 'stable' ? 1.8 : 1,
+            rx: 1.5,
+          });
+          g.appendChild(rect);
+
+          g.appendChild(
+            el(
+              'text',
+              {
+                x: cx + cw / 2,
+                y: ry + ch / 2 - 1,
+                'text-anchor': 'middle',
+                fill: strongText,
+                opacity: dimmed ? 0.28 : 1,
+                'font-family': 'var(--font-mono)',
+                'font-size': 10.8,
+                'font-weight': Math.abs(val) >= 0.8 ? '700' : '500',
+              },
+              fmtSigned(val)
+            )
+          );
+
+          g.appendChild(
+            el(
+              'text',
+              {
+                x: cx + cw / 2,
+                y: ry + ch / 2 + 11,
+                'text-anchor': 'middle',
+                fill: subText,
+                opacity: dimmed ? 0.25 : 1,
+                'font-family': 'var(--font-mono)',
+                'font-size': 8.8,
+              },
+              `(n=${n})`
+            )
+          );
+
+          // Tiny corner dot if period-stability data exists
+          if (stab) {
+            g.appendChild(
+              el('circle', {
+                cx: cx + cw - 7,
+                cy: ry + 7,
+                r: 2.2,
+                fill: Math.abs(val) >= 2.0 ? '#fff' : 'var(--ink)',
+                opacity: dimmed ? 0.15 : 0.7,
+              })
+            );
+          }
+
+          const dirWord = val > 0 ? 'над колегите' : val < 0 ? 'под колегите' : 'на средното';
+          const tipHtml = `<strong>${row.agency} · ${DATA.cols[c]}</strong><br/>
+            Отклонение: <strong>${fmtSigned(val)} пр.п.</strong> (${dirWord})<br/>
+            Сравнения: <strong>n = ${n}</strong>${stab ? `<br/><span style="color:var(--accent)">Устойчивост: ${stab}</span>` : ''}`;
+
+          g.addEventListener('mouseenter', (evt) => {
+            rect.setAttribute('stroke', 'var(--ink)');
+            rect.setAttribute('stroke-width', '2');
+            showTip(evt, tipHtml);
+          });
+          g.addEventListener('mousemove', (evt) => showTip(evt, tipHtml));
+          g.addEventListener('mouseleave', () => {
+            rect.setAttribute('stroke', stab && filterMode === 'stable' ? 'var(--ink)' : 'var(--bg-elevated)');
+            rect.setAttribute('stroke-width', stab && filterMode === 'stable' ? '1.8' : '1');
+            hideTip();
+          });
+
+          svg.appendChild(g);
+        });
+      });
+
+      // Vertical Colorbar on the right
+      const cbX = ml + pw + 20;
+      const cbW = 14;
+      const defs = el('defs');
+      const grad = el('linearGradient', { id: 'hb-grad', x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+      grad.appendChild(el('stop', { offset: '0%', 'stop-color': cellColor(3.5, isDark) }));
+      grad.appendChild(el('stop', { offset: '50%', 'stop-color': cellColor(0, isDark) }));
+      grad.appendChild(el('stop', { offset: '100%', 'stop-color': cellColor(-3.5, isDark) }));
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      svg.appendChild(
+        el('rect', {
+          x: cbX,
+          y: mt + 2,
+          width: cbW,
+          height: ph - 4,
+          fill: 'url(#hb-grad)',
+          stroke: 'var(--border)',
+          'stroke-width': 0.8,
+          rx: 1.5,
+        })
+      );
+
+      [
+        { label: 'над +3,5', frac: 0 },
+        { label: '+2,0', frac: (3.5 - 2.0) / 7.0 },
+        { label: '+1,0', frac: (3.5 - 1.0) / 7.0 },
+        { label: '0,0', frac: 0.5 },
+        { label: '−1,0', frac: (3.5 + 1.0) / 7.0 },
+        { label: '−2,0', frac: (3.5 + 2.0) / 7.0 },
+        { label: 'под −3,5', frac: 1.0 },
+      ].forEach((t) => {
+        svg.appendChild(
+          el(
+            'text',
+            {
+              x: cbX + cbW + 6,
+              y: mt + 6 + t.frac * (ph - 8),
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 9.2,
+            },
+            t.label
+          )
+        );
+      });
+
+      // Bottom stability summary banner
+      const by = mt + ph + 14;
+      svg.appendChild(
+        el('rect', {
+          x: 24,
+          y: by,
+          width: W - 48,
+          height: 34,
+          rx: 2,
+          fill: 'var(--bg-elevated)',
+          stroke: 'var(--border)',
+          'stroke-width': 0.9,
+        })
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: 34,
+            y: by + 13,
+            fill: 'var(--ink)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 9.5,
+            'font-weight': '600',
+          },
+          'Устойчивост на профилите (2016–2021 срещу 2022–2026 г.) · задръжте върху клетките с точка за подробности:'
+        )
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: 34,
+            y: by + 26,
+            fill: 'var(--ink-secondary)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9,
+          },
+          'Алфа Рисърч (ПП/ДБ): +1,46 / +1,23 · Галъп (ДПС): +0,94 / +0,90 · Медиана (ПП/ДБ): −2,78 / −3,81 · Маркет ЛИНКС (ПП/ДБ): +3,15 / +1,21'
+        )
+      );
+    }
+
+    controls.querySelectorAll('.lab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        controls.querySelectorAll('.lab-btn').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        filterMode = btn.dataset.filter;
+        render();
+      });
+    });
+
+    // Re-render on theme toggle so diverging palette adapts cleanly
+    const obs = new MutationObserver(render);
+    obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    render();
+  })();
+</script>

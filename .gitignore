@@ -1,12 +1,33 @@
+# build output
+dist/
+
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# environment variables
+.env
+.env.production
+
+# local & legacy research data
 *.csv
-data
-archive
+/data/
+/archive/
 .Rproj.user
 .Rhistory
 .Rprofile
 .RData
 .Rproj
-.DS_Store
 *.bib
 *.sh
+
+# macOS
+.DS_Store
 **/.DS_Store

@@ -1,0 +1,339 @@
+---
+import { UI, localePrefix, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+  altUrl?: string;
+}
+
+const { lang = 'bg', altUrl } = Astro.props;
+const t = UI[lang];
+const prefix = localePrefix(lang);
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { href: `${prefix}/posts/`, label: t.nav.posts, match: `${prefix}/posts` },
+  { href: `${prefix}/projects/`, label: t.nav.projects, match: `${prefix}/projects` },
+  { href: `${prefix}/about/`, label: t.nav.about, match: `${prefix}/about` },
+  { href: `${prefix}/rss.xml`, label: t.nav.rss, match: '/rss' },
+];
+
+const bgHref = lang === 'bg' ? currentPath : (altUrl ?? '/');
+const enHref = lang === 'en' ? currentPath : (altUrl ?? '/en/');
+---
+
+<header class="site-header">
+  <div class="shell">
+    <div class="header-top">
+      <a href={prefix ? `${prefix}/` : '/'} class="brand" aria-label={t.brandAria}>
+        <svg class="brand-glyph" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="26" height="26" stroke="currentColor" stroke-width="1.4" />
+          <path d="M5.5 22.5V5.5M5.5 22.5H22.5" stroke="currentColor" stroke-width="1.2" />
+          <path d="M7 20C11 18 14.5 13 21 8" stroke="var(--pen-teal)" stroke-width="1.5" stroke-dasharray="2.2 1.5" />
+          <circle cx="9.5" cy="18" r="1.7" fill="var(--pen-rust)" />
+          <circle cx="13.5" cy="15.2" r="1.7" fill="var(--pen-teal)" />
+          <circle cx="17" cy="12.8" r="1.7" fill="var(--pen-amber)" />
+          <circle cx="20.5" cy="8.8" r="1.9" fill="var(--pen-rust)" />
+        </svg>
+        <span class="brand-text">
+          <span class="brand-domain">ivaylo.xyz</span>
+          <span class="brand-sub">{t.brandSub}</span>
+        </span>
+      </a>
+
+      <div class="header-controls">
+        <div class="lang-switch mono" role="group" aria-label={t.langSwitchAria}>
+          <a
+            href={bgHref}
+            class:list={['lang-opt', { active: lang === 'bg' }]}
+            aria-current={lang === 'bg' ? 'true' : undefined}
+            hreflang="bg"
+          >
+            BG
+          </a>
+          <span class="lang-sep" aria-hidden="true">/</span>
+          <a
+            href={enHref}
+            class:list={['lang-opt', { active: lang === 'en' }]}
+            aria-current={lang === 'en' ? 'true' : undefined}
+            hreflang="en"
+          >
+            EN
+          </a>
+        </div>
+
+        <button
+          id="theme-toggle"
+          class="theme-toggle"
+          type="button"
+          data-day={t.theme.day}
+          data-night={t.theme.night}
+          aria-label={t.theme.aria}
+          title={t.theme.title}
+        >
+          <span class="toggle-indicator" aria-hidden="true"></span>
+          <span class="toggle-label" data-label></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="header-bottom">
+      <nav class="site-nav" aria-label={t.navAria}>
+        {navItems.map((item) => {
+          const isActive =
+            item.match !== '/rss' && currentPath.startsWith(item.match);
+          return (
+            <a
+              href={item.href}
+              class:list={['nav-link', { active: isActive }]}
+              aria-current={isActive ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+      </nav>
+    </div>
+
+    <div class="header-rule" aria-hidden="true">
+      <span class="rule-tick"></span>
+      <span class="rule-tick"></span>
+      <span class="rule-tick"></span>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    padding-top: 2rem;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.78rem;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .brand:hover .brand-domain {
+    color: var(--accent);
+  }
+
+  .brand-glyph {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    color: var(--ink);
+    transition: transform 0.2s ease;
+  }
+
+  .brand:hover .brand-glyph {
+    transform: rotate(-3deg);
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand-domain {
+    font-family: var(--font-mono);
+    font-size: 1.38rem;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    transition: color 0.15s ease;
+  }
+
+  .brand-sub {
+    font-size: 0.84rem;
+    color: var(--ink-muted);
+    margin-top: 0.2rem;
+  }
+
+  .header-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.2rem;
+    flex-shrink: 0;
+  }
+
+  .lang-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0.34rem 0.56rem;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    border-radius: var(--radius);
+  }
+
+  .lang-opt {
+    color: var(--ink-muted);
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.15s ease;
+  }
+
+  .lang-opt:hover {
+    color: var(--ink);
+  }
+
+  .lang-opt.active {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .lang-sep {
+    color: var(--border-strong);
+    font-size: 0.65rem;
+  }
+
+  .theme-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.34rem 0.62rem;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .toggle-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pen-amber);
+    box-shadow: 0 0 0 2px var(--pen-amber-soft);
+  }
+
+  :global([data-theme='dark']) .toggle-indicator {
+    background: var(--pen-teal);
+    box-shadow: 0 0 6px var(--pen-teal);
+  }
+
+  .header-bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-start;
+    gap: 1rem;
+    margin-top: 1.15rem;
+    padding-bottom: 0.55rem;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+  }
+
+  .nav-link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--ink-secondary);
+    text-decoration: none;
+    position: relative;
+    padding-bottom: 2px;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 1.5px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.18s ease;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: var(--ink);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.active::after {
+    transform: scaleX(1);
+  }
+
+  .header-rule {
+    position: relative;
+    height: 5px;
+    border-top: 1.5px solid var(--border-strong);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .rule-tick {
+    width: 1px;
+    height: 5px;
+    background: var(--border-strong);
+    display: block;
+  }
+
+  @media (max-width: 600px) {
+    .site-header {
+      padding-top: 1.35rem;
+    }
+    .header-top {
+      flex-wrap: wrap;
+    }
+    .site-nav {
+      gap: 1.05rem;
+      flex-wrap: wrap;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn) return;
+    const label = btn.querySelector('[data-label]');
+    const dayLabel = btn.getAttribute('data-day') || 'ДЕН';
+    const nightLabel = btn.getAttribute('data-night') || 'НОЩ';
+
+    function syncLabel() {
+      const theme = document.documentElement.getAttribute('data-theme') || 'light';
+      if (label) label.textContent = theme === 'dark' ? nightLabel : dayLabel;
+    }
+
+    syncLabel();
+
+    btn.addEventListener('click', function () {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('ivaylo-theme', next);
+      syncLabel();
+      window.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+    });
+  })();
+</script>

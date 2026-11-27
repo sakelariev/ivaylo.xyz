@@ -1,0 +1,24 @@
+---
+title: "Huberman's Probability Mistake"
+description: "Why a 20% monthly chance over 6 months is not 120% — an intuitive check with binomial probability."
+date: 2024-05-15
+tags: ["статистика", "r"]
+lang: "en"
+draft: true
+---
+
+Huberman makes a huge mistake saying that “if you have a 20% chance of pregnancy in any given month, the chance of being pregnant after 6 months is 120%”. Let's make the actual calculations to learn from his mistake.
+
+```r
+# Likelihood of not getting pregnant after 6 months of trying with 20% probability each month
+prob_not <- dbinom(0, size = 6, prob = 0.2)
+print(paste("Likelihood of not getting pregnant:", prob_not))
+
+# Likelihood of getting pregnant
+prob_pregnant <- 1 - dbinom(0, size = 6, prob = 0.2)
+print(paste("Likelihood of getting pregnant:", prob_pregnant))
+```
+
+Now let's see the analytical solution as well:
+
+$$P(\text{at least once in } 6 \text{ months}) = 1 - (1 - 0.2)^6 = 1 - 0.8^6 \approx 0.7379$$

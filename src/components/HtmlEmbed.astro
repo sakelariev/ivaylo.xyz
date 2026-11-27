@@ -1,0 +1,154 @@
+---
+import PlotterFrame from './PlotterFrame.astro';
+
+interface Props {
+  src: string;
+  figId?: string;
+  title?: string;
+  caption?: string;
+  height?: number;
+  wide?: boolean;
+  previewImage?: string;
+  loadLabel?: string;
+  sizeHint?: string;
+}
+
+const {
+  src,
+  figId = 'EMBED',
+  title,
+  caption,
+  height = 560,
+  wide = true,
+  previewImage,
+  loadLabel = 'Зареди интерактивната визуализация',
+  sizeHint,
+} = Astro.props;
+
+const uid = `embed-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<PlotterFrame figId={figId} title={title} caption={caption} wide={wide} grid={false}>
+  <div slot="controls" class="lab-controls">
+    <a href={src} target="_blank" rel="noopener" class="lab-btn" style="text-decoration:none;">
+      Отвори на цял екран ↗
+    </a>
+  </div>
+
+  <div class="embed-container" data-embed-root={uid} data-src={src} data-height={height}>
+    {previewImage ? (
+      <div class="embed-preview">
+        <img src={previewImage} alt={title || caption || 'Визуализация'} loading="lazy" />
+        <div class="embed-overlay">
+          <button type="button" class="embed-launch-btn" data-launch>
+            <span class="launch-dot" aria-hidden="true"></span>
+            <span>{loadLabel}</span>
+            {sizeHint && <span class="launch-size mono">({sizeHint})</span>}
+          </button>
+        </div>
+      </div>
+    ) : (
+      <iframe
+        src={src}
+        title={title || 'Interactive Visualization'}
+        style={`width: 100%; height: ${height}px; border: 0; background: #fff;`}
+        loading="lazy"
+      />
+    )}
+  </div>
+</PlotterFrame>
+
+<style>
+  .embed-container {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .embed-preview {
+    position: relative;
+    width: 100%;
+  }
+
+  .embed-preview img {
+    width: 100%;
+    height: auto;
+    display: block;
+    filter: contrast(1.02);
+  }
+
+  .embed-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(
+      to top,
+      rgba(14, 19, 24, 0.55) 0%,
+      rgba(14, 19, 24, 0.18) 50%,
+      rgba(14, 19, 24, 0.25) 100%
+    );
+    padding: 1rem;
+  }
+
+  .embed-launch-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.72rem 1.15rem;
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border: 1.5px solid var(--border-strong);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 rgba(14, 19, 24, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  .embed-launch-btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 rgba(14, 19, 24, 0.45);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .launch-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--pen-teal);
+    flex-shrink: 0;
+  }
+
+  .launch-size {
+    opacity: 0.72;
+    font-size: 0.72rem;
+  }
+</style>
+
+<script is:inline>
+  document.querySelectorAll('[data-embed-root]').forEach((root) => {
+    const btn = root.querySelector('[data-launch]');
+    if (!btn || btn.dataset.bound) return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const src = root.getAttribute('data-src');
+      const height = root.getAttribute('data-height') || '600';
+      const iframe = document.createElement('iframe');
+      iframe.src = src;
+      iframe.style.width = '100%';
+      iframe.style.height = height + 'px';
+      iframe.style.border = '0';
+      iframe.style.display = 'block';
+      iframe.style.background = '#ffffff';
+      root.innerHTML = '';
+      root.appendChild(iframe);
+    });
+  });
+</script>

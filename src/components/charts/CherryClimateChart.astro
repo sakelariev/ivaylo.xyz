@@ -1,0 +1,175 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import kyotoData from '../../data/kyoto-cherries.json';
+
+const payload = JSON.stringify(kyotoData);
+---
+
+<PlotterFrame
+  figId="FIG. 01"
+  title="КИОТО // ЦЪФТЕЖ НА ВИШНИ & СРЕДНА ТЕМПЕРАТУРА (812–2015)"
+  caption="Горе: дата на пълен цъфтеж в Киото (n = 827) с LOESS тренд. Долу: реконструирана средна мартенско-априлска температура (°C)."
+  source="Aono & Kazui / rethinking"
+  wide={true}
+>
+  <div slot="controls" class="pen-legend">
+    <span class="pen-item"><span class="pen-dot" style="background:var(--pen-rust)"></span>Цъфтеж</span>
+    <span class="pen-item"><span class="pen-swatch" style="background:var(--ink)"></span>LOESS тренд</span>
+    <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-teal)"></span>Температура (°C)</span>
+  </div>
+
+  <div class="svg-chart-wrap" id="kyoto-dual-wrap">
+    <svg id="kyoto-dual-svg" class="svg-chart" viewBox="0 0 880 470" role="img" aria-label="Цъфтеж на вишните и средна температура в Киото"></svg>
+    <div id="kyoto-dual-tip" class="chart-tooltip"></div>
+  </div>
+</PlotterFrame>
+
+<script define:vars={{ payload }}>
+  (function () {
+    const data = JSON.parse(payload);
+    const svg = document.getElementById('kyoto-dual-svg');
+    const tip = document.getElementById('kyoto-dual-tip');
+    if (!svg || !tip) return;
+
+    const W = 880, H = 470;
+    const M = { top: 22, right: 26, bottom: 38, left: 66 };
+    const PW = W - M.left - M.right;
+    const P1H = 195;
+    const GAP = 34;
+    const P2Top = M.top + P1H + GAP;
+    const P2H = H - P2Top - M.bottom;
+
+    const MONTHS = ['ян', 'фев', 'мар', 'апр', 'май', 'юни'];
+    const doyStr = (doy) => {
+      const d = new Date(2021, 0, Math.round(doy));
+      return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    };
+
+    const xMin = 800, xMax = 2020;
+    const sx = (v) => M.left + ((v - xMin) / (xMax - xMin)) * PW;
+    const sy1 = (v) => M.top + P1H - ((v - 82) / (128 - 82)) * P1H;
+    const sy2 = (v) => P2Top + P2H - ((v - 4.2) / (9.2 - 4.2)) * P2H;
+
+    const el = (tag, attrs = {}, txt) => {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (txt !== undefined) n.textContent = txt;
+      return n;
+    };
+
+    // Panel labels
+    svg.append(
+      el('text', { x: M.left + 8, y: M.top + 12, fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10, 'letter-spacing': '0.06em' }, 'ПАНЕЛ A // ДАТА НА ЦЪФТЕЖ'),
+      el('text', { x: M.left + 8, y: P2Top + 12, fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10, 'letter-spacing': '0.06em' }, 'ПАНЕЛ B // СРЕДНА ТЕМПЕРАТУРА АПРИЛ (°C)')
+    );
+
+    // X ticks across both panels
+    [800, 1000, 1200, 1400, 1600, 1800, 2000].forEach((yr) => {
+      const x = sx(yr);
+      svg.append(
+        el('line', { x1: x, y1: M.top, x2: x, y2: M.top + P1H, stroke: 'var(--grid-line)' }),
+        el('line', { x1: x, y1: P2Top, x2: x, y2: P2Top + P2H, stroke: 'var(--grid-line)' }),
+        el('line', { x1: x, y1: P2Top + P2H, x2: x, y2: P2Top + P2H + 4, stroke: 'var(--border-strong)' }),
+        el('text', { x, y: P2Top + P2H + 18, 'text-anchor': 'middle', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10.5 }, String(yr))
+      );
+    });
+
+    // Panel 1 Y grid
+    [90, 100, 110, 120].forEach((t) => {
+      const y = sy1(t);
+      svg.append(
+        el('line', { x1: M.left, y1: y, x2: M.left + PW, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 3' }),
+        el('text', { x: M.left - 8, y: y + 3.5, 'text-anchor': 'end', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10.5 }, doyStr(t))
+      );
+    });
+
+    // Panel 2 Y grid
+    [5, 6, 7, 8, 9].forEach((t) => {
+      const y = sy2(t);
+      svg.append(
+        el('line', { x1: M.left, y1: y, x2: M.left + PW, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 3' }),
+        el('text', { x: M.left - 8, y: y + 3.5, 'text-anchor': 'end', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10.5 }, `${t}°C`)
+      );
+    });
+
+    // Axes lines
+    svg.append(
+      el('line', { x1: M.left, y1: M.top, x2: M.left, y2: M.top + P1H, stroke: 'var(--border-strong)' }),
+      el('line', { x1: M.left, y1: M.top + P1H, x2: M.left + PW, y2: M.top + P1H, stroke: 'var(--border-strong)' }),
+      el('line', { x1: M.left, y1: P2Top, x2: M.left, y2: P2Top + P2H, stroke: 'var(--border-strong)' }),
+      el('line', { x1: M.left, y1: P2Top + P2H, x2: M.left + PW, y2: P2Top + P2H, stroke: 'var(--border-strong)' })
+    );
+
+    // Blossom points
+    data.blossom.forEach((p) => {
+      svg.append(el('circle', { cx: sx(p.year).toFixed(1), cy: sy1(p.doy).toFixed(1), r: 2.2, fill: 'var(--pen-rust)', opacity: 0.45 }));
+    });
+
+    // Blossom LOESS
+    const sPath = data.smooth.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.year).toFixed(1)},${sy1(p.doy).toFixed(1)}`).join(' ');
+    svg.append(el('path', { d: sPath, fill: 'none', stroke: 'var(--ink)', 'stroke-width': 2.2 }));
+
+    // Highlight 2015
+    const last = data.blossom[data.blossom.length - 1];
+    svg.append(
+      el('circle', { cx: sx(last.year), cy: sy1(last.doy), r: 5.2, fill: 'none', stroke: 'var(--pen-rust)', 'stroke-width': 1.8 }),
+      el('text', { x: sx(last.year) - 8, y: sy1(last.doy) - 8, 'text-anchor': 'end', fill: 'var(--pen-rust)', 'font-family': 'var(--font-mono)', 'font-size': 10.5, 'font-weight': 600 }, '4 апр 2015')
+    );
+
+    // Temperature line
+    const tPath = data.temperature.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.year).toFixed(1)},${sy2(p.temp).toFixed(1)}`).join(' ');
+    svg.append(el('path', { d: tPath, fill: 'none', stroke: 'var(--pen-teal)', 'stroke-width': 1.5 }));
+
+    // Shared hover crosshair across BOTH panels
+    const gHover = el('g', { opacity: 0 });
+    const vLine = el('line', { x1: 0, y1: M.top, x2: 0, y2: P2Top + P2H, stroke: 'var(--ink-muted)', 'stroke-dasharray': '3 3' });
+    const dot1 = el('circle', { r: 4.5, fill: 'var(--pen-rust)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.8 });
+    const dot2 = el('circle', { r: 4, fill: 'var(--pen-teal)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.8 });
+    gHover.append(vLine, dot1, dot2);
+    svg.append(gHover);
+
+    const tempByYear = new Map(data.temperature.map((d) => [d.year, d.temp]));
+    const overlay = el('rect', { x: M.left, y: M.top, width: PW, height: H - M.top - M.bottom, fill: 'transparent', style: 'cursor: crosshair;' });
+    svg.append(overlay);
+
+    overlay.addEventListener('pointermove', (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const mx = ((ev.clientX - rect.left) / rect.width) * W;
+      const yearEst = xMin + ((mx - M.left) / PW) * (xMax - xMin);
+      let best = data.blossom[0], bestD = Infinity;
+      for (const p of data.blossom) {
+        const d = Math.abs(p.year - yearEst);
+        if (d < bestD) { bestD = d; best = p; }
+      }
+      const cx = sx(best.year);
+      const cy1 = sy1(best.doy);
+      const tVal = tempByYear.get(best.year);
+
+      vLine.setAttribute('x1', cx);
+      vLine.setAttribute('x2', cx);
+      dot1.setAttribute('cx', cx);
+      dot1.setAttribute('cy', cy1);
+      if (tVal !== undefined) {
+        dot2.setAttribute('opacity', '1');
+        dot2.setAttribute('cx', cx);
+        dot2.setAttribute('cy', sy2(tVal));
+      } else {
+        dot2.setAttribute('opacity', '0');
+      }
+      gHover.setAttribute('opacity', '1');
+
+      tip.innerHTML = `<strong>${best.year} г.</strong><br>Цъфтеж: <strong>${doyStr(best.doy)}</strong>${tVal !== undefined ? `<br>Темп. април: <strong>${tVal.toFixed(2)}°C</strong>` : ''}`;
+      tip.classList.add('visible');
+      const px = (cx / W) * rect.width;
+      const py = (cy1 / H) * rect.height;
+      const left = px + 14 + tip.offsetWidth > rect.width ? px - tip.offsetWidth - 14 : px + 14;
+      tip.style.left = `${Math.max(6, left)}px`;
+      tip.style.top = `${Math.max(10, py - 10)}px`;
+    });
+
+    overlay.addEventListener('pointerleave', () => {
+      gHover.setAttribute('opacity', '0');
+      tip.classList.remove('visible');
+    });
+  })();
+</script>

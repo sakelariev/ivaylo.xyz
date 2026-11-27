@@ -1,0 +1,119 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import grapeData from '../../data/burgundy-grapes.json';
+
+const payload = JSON.stringify(grapeData);
+---
+
+<PlotterFrame
+  figId="FIG. 02"
+  title="БУРГУНДИЯ // ДАТА НА ГРОЗДОБЕРА (1354–2006)"
+  caption="Ден от годината на начало на гроздобера в Бургундия (n = 605) с изгладен LOESS тренд."
+  source="Chuine et al. / European Grape Harvest"
+  wide={true}
+>
+  <div slot="controls" class="pen-legend">
+    <span class="pen-item"><span class="pen-dot" style="background:var(--pen-blue)"></span>Годишна реколта</span>
+    <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-amber)"></span>LOESS тренд</span>
+  </div>
+
+  <div class="svg-chart-wrap">
+    <svg id="burgundy-svg" class="svg-chart" viewBox="0 0 880 340" role="img" aria-label="Дата на гроздобера в Бургундия от 1354 до 2006"></svg>
+    <div id="burgundy-tip" class="chart-tooltip"></div>
+  </div>
+</PlotterFrame>
+
+<script define:vars={{ payload }}>
+  (function () {
+    const data = JSON.parse(payload);
+    const svg = document.getElementById('burgundy-svg');
+    const tip = document.getElementById('burgundy-tip');
+    if (!svg || !tip) return;
+
+    const W = 880, H = 340;
+    const M = { top: 20, right: 26, bottom: 38, left: 66 };
+    const PW = W - M.left - M.right;
+    const PH = H - M.top - M.bottom;
+
+    const MONTHS = ['ян', 'фев', 'мар', 'апр', 'май', 'юни', 'юли', 'авг', 'сеп', 'окт', 'ное', 'дек'];
+    const dayStr = (offset) => {
+      const d = new Date(2021, 7, 31 + Math.round(offset));
+      return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    };
+
+    const xMin = 1350, xMax = 2012, yMin = -12, yMax = 58;
+    const sx = (v) => M.left + ((v - xMin) / (xMax - xMin)) * PW;
+    const sy = (v) => M.top + PH - ((v - yMin) / (yMax - yMin)) * PH;
+
+    const el = (tag, attrs = {}, txt) => {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (txt !== undefined) n.textContent = txt;
+      return n;
+    };
+
+    [0, 15, 30, 45].forEach((t) => {
+      const y = sy(t);
+      svg.append(
+        el('line', { x1: M.left, y1: y, x2: M.left + PW, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 3' }),
+        el('text', { x: M.left - 8, y: y + 3.5, 'text-anchor': 'end', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10.5 }, dayStr(t))
+      );
+    });
+
+    [1400, 1500, 1600, 1700, 1800, 1900, 2000].forEach((yr) => {
+      const x = sx(yr);
+      svg.append(
+        el('line', { x1: x, y1: M.top, x2: x, y2: M.top + PH, stroke: 'var(--grid-line)' }),
+        el('line', { x1: x, y1: M.top + PH, x2: x, y2: M.top + PH + 4, stroke: 'var(--border-strong)' }),
+        el('text', { x, y: M.top + PH + 18, 'text-anchor': 'middle', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10.5 }, String(yr))
+      );
+    });
+
+    svg.append(
+      el('line', { x1: M.left, y1: M.top, x2: M.left, y2: M.top + PH, stroke: 'var(--border-strong)' }),
+      el('line', { x1: M.left, y1: M.top + PH, x2: M.left + PW, y2: M.top + PH, stroke: 'var(--border-strong)' })
+    );
+
+    data.harvest.forEach((p) => {
+      svg.append(el('circle', { cx: sx(p.year).toFixed(1), cy: sy(p.day).toFixed(1), r: 2.3, fill: 'var(--pen-blue)', opacity: 0.45 }));
+    });
+
+    const sPath = data.smooth.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.year).toFixed(1)},${sy(p.day).toFixed(1)}`).join(' ');
+    svg.append(el('path', { d: sPath, fill: 'none', stroke: 'var(--pen-amber)', 'stroke-width': 2.4 }));
+
+    const gHover = el('g', { opacity: 0 });
+    const vLine = el('line', { x1: 0, y1: M.top, x2: 0, y2: M.top + PH, stroke: 'var(--ink-muted)', 'stroke-dasharray': '3 3' });
+    const dot = el('circle', { r: 4.5, fill: 'var(--pen-blue)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.8 });
+    gHover.append(vLine, dot);
+    svg.append(gHover);
+
+    const overlay = el('rect', { x: M.left, y: M.top, width: PW, height: PH, fill: 'transparent', style: 'cursor: crosshair;' });
+    svg.append(overlay);
+
+    overlay.addEventListener('pointermove', (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const mx = ((ev.clientX - rect.left) / rect.width) * W;
+      const yearEst = xMin + ((mx - M.left) / PW) * (xMax - xMin);
+      let best = data.harvest[0], bestD = Infinity;
+      for (const p of data.harvest) {
+        const d = Math.abs(p.year - yearEst);
+        if (d < bestD) { bestD = d; best = p; }
+      }
+      const cx = sx(best.year), cy = sy(best.day);
+      vLine.setAttribute('x1', cx); vLine.setAttribute('x2', cx);
+      dot.setAttribute('cx', cx); dot.setAttribute('cy', cy);
+      gHover.setAttribute('opacity', '1');
+      tip.innerHTML = `<strong>${best.year} г.</strong><br>Гроздобер: <strong>${dayStr(best.day)}</strong>`;
+      tip.classList.add('visible');
+      const px = (cx / W) * rect.width, py = (cy / H) * rect.height;
+      const left = px + 14 + tip.offsetWidth > rect.width ? px - tip.offsetWidth - 14 : px + 14;
+      tip.style.left = `${Math.max(6, left)}px`;
+      tip.style.top = `${Math.max(10, py - 24)}px`;
+    });
+
+    overlay.addEventListener('pointerleave', () => {
+      gHover.setAttribute('opacity', '0');
+      tip.classList.remove('visible');
+    });
+  })();
+</script>

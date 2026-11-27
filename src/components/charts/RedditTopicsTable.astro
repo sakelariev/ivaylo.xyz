@@ -1,0 +1,149 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import topicsTable from '../../data/reddit-topics-table.json';
+---
+
+<PlotterFrame
+  figId="TBL. 01"
+  title="НАЙ-ГОЛЕМИТЕ 20 ТЕМИ // ПРЕДСТАВИТЕЛНИ ДУМИ"
+  caption="Таблица 1 — Двадесетте най-големи теми, извлечени с BERTopic след ръчно обединяване, заедно с най-характерните им думи."
+  wide={true}
+  grid={false}
+>
+  <div slot="controls" class="lab-controls">
+    <input
+      id="topics-search-input"
+      type="search"
+      placeholder="Филтрирай теми или думи..."
+      aria-label="Филтрирай теми или представителни думи"
+      class="tbl-search mono"
+    />
+  </div>
+
+  <div class="tbl-wrap">
+    <table class="lab-table" id="reddit-topics-table">
+      <thead>
+        <tr>
+          <th class="mono col-idx">#</th>
+          <th>Тема</th>
+          <th>Представителни думи (c-TF-IDF)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {topicsTable.map((row, idx) => (
+          <tr data-search={`${row.topic} ${row.words.join(' ')}`.toLowerCase()}>
+            <td class="mono col-idx">{String(idx + 1).padStart(2, '0')}</td>
+            <td class="col-topic">{row.topic}</td>
+            <td class="col-words">
+              {row.words.map((w) => (
+                <span class="word-pill mono">{w}</span>
+              ))}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</PlotterFrame>
+
+<style>
+  .tbl-search {
+    font-size: 0.72rem;
+    padding: 0.28rem 0.55rem;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border-radius: var(--radius);
+    width: 210px;
+  }
+
+  .tbl-search:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .tbl-wrap {
+    overflow-x: auto;
+    max-height: 460px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+  }
+
+  .lab-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    text-align: left;
+  }
+
+  .lab-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-subtle);
+    border-bottom: 1.5px solid var(--border-strong);
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-secondary);
+  }
+
+  .lab-table tbody tr {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .lab-table tbody tr:hover {
+    background: var(--bg-subtle);
+  }
+
+  .lab-table td {
+    padding: 0.6rem 0.75rem;
+    vertical-align: top;
+  }
+
+  .col-idx {
+    width: 42px;
+    color: var(--ink-muted);
+    font-size: 0.75rem;
+  }
+
+  .col-topic {
+    font-weight: 500;
+    color: var(--ink);
+    min-width: 210px;
+  }
+
+  .col-words {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .word-pill {
+    font-size: 0.7rem;
+    padding: 0.14rem 0.42rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--ink-secondary);
+    border-radius: var(--radius);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const input = document.getElementById('topics-search-input');
+    const table = document.getElementById('reddit-topics-table');
+    if (!input || !table) return;
+
+    input.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      table.querySelectorAll('tbody tr').forEach((tr) => {
+        const hay = tr.getAttribute('data-search') || '';
+        tr.style.display = !q || hay.includes(q) ? '' : 'none';
+      });
+    });
+  })();
+</script>

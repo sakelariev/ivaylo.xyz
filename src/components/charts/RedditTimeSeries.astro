@@ -1,0 +1,156 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import postsTs from '../../data/reddit-posts-ts.json';
+import commentsTs from '../../data/reddit-comments-ts.json';
+
+interface Props {
+  metric: 'posts' | 'comments';
+  figId: string;
+  caption: string;
+}
+
+const { metric, figId, caption } = Astro.props;
+const dataset = metric === 'posts' ? postsTs : commentsTs;
+const title =
+  metric === 'posts'
+    ? 'R/BULGARIA // МЕСЕЧНИ ПУБЛИКАЦИИ (2008–2023)'
+    : 'R/BULGARIA // МЕСЕЧНИ КОМЕНТАРИ (2008–2023)';
+const uid = `reddit-ts-${metric}`;
+const payload = JSON.stringify({
+  dates: dataset.dates,
+  bg: dataset.bg,
+  en: dataset.en,
+  metric,
+});
+---
+
+<PlotterFrame figId={figId} title={title} caption={caption} source="Project Arctic Shift" wide={true}>
+  <div slot="controls" class="pen-legend">
+    <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-teal)"></span>Български</span>
+    <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-blue)"></span>Английски</span>
+    <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-amber)"></span>COVID-19 (мар 2020)</span>
+  </div>
+
+  <div class="svg-chart-wrap">
+    <svg id={`${uid}-svg`} class="svg-chart" viewBox="0 0 880 340" role="img" aria-label={caption}></svg>
+    <div id={`${uid}-tip`} class="chart-tooltip"></div>
+  </div>
+</PlotterFrame>
+
+<script define:vars={{ payload, uid }}>
+  (function () {
+    const data = JSON.parse(payload);
+    const svg = document.getElementById(`${uid}-svg`);
+    const tip = document.getElementById(`${uid}-tip`);
+    if (!svg || !tip) return;
+
+    const W = 880, H = 340;
+    const M = { top: 22, right: 44, bottom: 38, left: 60 };
+    const PW = W - M.left - M.right;
+    const PH = H - M.top - M.bottom;
+
+    const { dates, bg, en, metric } = data;
+    const n = dates.length;
+    const rawMax = Math.max(...bg, ...en);
+    const yMax = metric === 'posts' ? 3000 : Math.ceil(rawMax / 10000) * 10000;
+    const yTicks = metric === 'posts' ? [0, 750, 1500, 2250, 3000] : [0, 15000, 30000, 45000, 60000];
+
+    const sx = (i) => M.left + (i / (n - 1)) * PW;
+    const sy = (v) => M.top + PH - (v / yMax) * PH;
+
+    const el = (tag, attrs = {}, txt) => {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (txt !== undefined) node.textContent = txt;
+      return node;
+    };
+
+    yTicks.forEach((t) => {
+      const y = sy(t);
+      svg.append(
+        el('line', { x1: M.left, y1: y, x2: M.left + PW, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 3' }),
+        el('text', { x: M.left - 8, y: y + 3.5, 'text-anchor': 'end', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10.5 }, t >= 1000 ? `${t / 1000}k` : String(t))
+      );
+    });
+
+    [2009, 2011, 2013, 2015, 2017, 2019, 2021, 2023].forEach((yr) => {
+      const idx = dates.findIndex((d) => d.startsWith(`${yr}-`));
+      if (idx < 0) return;
+      const x = sx(idx);
+      svg.append(
+        el('line', { x1: x, y1: M.top, x2: x, y2: M.top + PH, stroke: 'var(--grid-line)' }),
+        el('line', { x1: x, y1: M.top + PH, x2: x, y2: M.top + PH + 4, stroke: 'var(--border-strong)' }),
+        el('text', { x, y: M.top + PH + 18, 'text-anchor': 'middle', fill: 'var(--ink-muted)', 'font-family': 'var(--font-mono)', 'font-size': 10.5 }, String(yr))
+      );
+    });
+
+    // COVID-19 vertical line
+    const covidIdx = dates.indexOf('2020-03');
+    if (covidIdx >= 0) {
+      const cx = sx(covidIdx);
+      svg.append(
+        el('line', { x1: cx, y1: M.top, x2: cx, y2: M.top + PH, stroke: 'var(--pen-amber)', 'stroke-dasharray': '4 3', 'stroke-width': 1.4 }),
+        el('text', { x: cx - 7, y: M.top + 16, 'text-anchor': 'end', fill: 'var(--pen-amber)', 'font-family': 'var(--font-mono)', 'font-size': 10.5, 'font-weight': 600 }, 'Старт на Covid-19')
+      );
+    }
+
+    // Subtle area fill under BG curve
+    const bgLine = bg.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+    const bgArea = `${bgLine} L${sx(n - 1).toFixed(1)},${(M.top + PH).toFixed(1)} L${sx(0).toFixed(1)},${(M.top + PH).toFixed(1)} Z`;
+    const enLine = en.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+
+    svg.append(
+      el('path', { d: bgArea, fill: 'var(--pen-teal-soft)', opacity: 0.45 }),
+      el('path', { d: enLine, fill: 'none', stroke: 'var(--pen-blue)', 'stroke-width': 1.8 }),
+      el('path', { d: bgLine, fill: 'none', stroke: 'var(--pen-teal)', 'stroke-width': 2.3 })
+    );
+
+    // End value callouts
+    const lastBg = bg[n - 1];
+    const lastEn = en[n - 1];
+    svg.append(
+      el('text', { x: sx(n - 1) + 5, y: sy(lastBg) + 3.5, fill: 'var(--pen-teal)', 'font-family': 'var(--font-mono)', 'font-size': 10, 'font-weight': 600 }, metric === 'posts' ? `${lastBg}` : `${Math.round(lastBg / 1000)}k`),
+      el('text', { x: sx(n - 1) + 5, y: sy(lastEn) + 3.5, fill: 'var(--pen-blue)', 'font-family': 'var(--font-mono)', 'font-size': 10, 'font-weight': 600 }, metric === 'posts' ? `${lastEn}` : `${(lastEn / 1000).toFixed(1)}k`)
+    );
+
+    // Axes
+    svg.append(
+      el('line', { x1: M.left, y1: M.top, x2: M.left, y2: M.top + PH, stroke: 'var(--border-strong)' }),
+      el('line', { x1: M.left, y1: M.top + PH, x2: M.left + PW, y2: M.top + PH, stroke: 'var(--border-strong)' })
+    );
+
+    const gHover = el('g', { opacity: 0 });
+    const vLine = el('line', { x1: 0, y1: M.top, x2: 0, y2: M.top + PH, stroke: 'var(--ink-muted)', 'stroke-dasharray': '3 3' });
+    const dotBg = el('circle', { r: 4.2, fill: 'var(--pen-teal)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.7 });
+    const dotEn = el('circle', { r: 3.8, fill: 'var(--pen-blue)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.7 });
+    gHover.append(vLine, dotEn, dotBg);
+    svg.append(gHover);
+
+    const overlay = el('rect', { x: M.left, y: M.top, width: PW, height: PH, fill: 'transparent', style: 'cursor: crosshair;' });
+    svg.append(overlay);
+
+    overlay.addEventListener('pointermove', (ev) => {
+      const rect = svg.getBoundingClientRect();
+      const mx = ((ev.clientX - rect.left) / rect.width) * W;
+      const idx = Math.max(0, Math.min(n - 1, Math.round(((mx - M.left) / PW) * (n - 1))));
+      const cx = sx(idx);
+      vLine.setAttribute('x1', cx); vLine.setAttribute('x2', cx);
+      dotBg.setAttribute('cx', cx); dotBg.setAttribute('cy', sy(bg[idx]));
+      dotEn.setAttribute('cx', cx); dotEn.setAttribute('cy', sy(en[idx]));
+      gHover.setAttribute('opacity', '1');
+
+      tip.innerHTML = `<strong>${dates[idx]}</strong><br>BG: <strong>${bg[idx].toLocaleString('bg-BG')}</strong><br>EN: <strong>${en[idx].toLocaleString('bg-BG')}</strong>`;
+      tip.classList.add('visible');
+      const px = (cx / W) * rect.width;
+      const py = (sy(Math.max(bg[idx], en[idx])) / H) * rect.height;
+      const left = px + 14 + tip.offsetWidth > rect.width ? px - tip.offsetWidth - 14 : px + 14;
+      tip.style.left = `${Math.max(6, left)}px`;
+      tip.style.top = `${Math.max(10, py - 24)}px`;
+    });
+
+    overlay.addEventListener('pointerleave', () => {
+      gHover.setAttribute('opacity', '0');
+      tip.classList.remove('visible');
+    });
+  })();
+</script>

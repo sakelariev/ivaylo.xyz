@@ -1,0 +1,688 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import chartData from '../../data/agency-accuracy-2026/charts.json';
+
+const payload = JSON.stringify({
+  history: chartData.exit_history,
+  nov1: chartData.nov1_agencies,
+  cik: chartData.nov1_cik,
+});
+---
+
+<PlotterFrame
+  figId="FIG. 05"
+  title="ЕКЗИТПОЛОВЕТЕ БЯХА ТОЧНИ ДО 1 НОЕМВРИ 2026 Г. — КОГАТО СБЪРКАХА БАЛОТАЖА 5 ПЪТИ ПОВЕЧЕ"
+  caption="Ляво: MAE на екзитполовете спрямо предизборните анкети (2021–2026 г.). Дясно: 1 ноември 2026 г. — петте екзитпола, 100% паралелни преброявания в същите секции и официалните резултати на ЦИК."
+  source="ЦИК (1 093 852 / 750 251 / 56 080), БНТ, bTV, БНР, NOVA, DW · *Апр 2023 изключва 2 паралелни преброявания"
+  wide={true}
+>
+  <div slot="controls" class="lab-controls" id="ep-controls">
+    <button type="button" class="lab-btn active" data-scale="2way" aria-pressed="true">
+      Балотаж 1 ное: 2-пос. MAE (5,38)
+    </button>
+    <button type="button" class="lab-btn" data-scale="3way" aria-pressed="false">
+      3-пос. MAE с НПН (4,12)
+    </button>
+    <button type="button" class="lab-btn" id="ep-wave20-btn" aria-pressed="false">
+      + Вълна 20:00 ч. (Тренд / Мяра)
+    </button>
+  </div>
+
+  <div class="svg-chart-wrap" id="ep-wrap">
+    <svg
+      id="ep-svg"
+      class="svg-chart"
+      viewBox="0 0 880 410"
+      role="img"
+      aria-label="Сравнение на екзитполовете 2021–2026 и детайлна диаграма на 1 ноември 2026"
+    ></svg>
+    <div id="ep-tooltip" class="chart-tooltip"></div>
+  </div>
+</PlotterFrame>
+
+<script define:vars={{ payload }}>
+  (function () {
+    const DATA = JSON.parse(payload);
+    const svg = document.getElementById('ep-svg');
+    const wrap = document.getElementById('ep-wrap');
+    const tooltip = document.getElementById('ep-tooltip');
+    const controls = document.getElementById('ep-controls');
+    const waveBtn = document.getElementById('ep-wave20-btn');
+    if (!svg || !wrap || !tooltip) return;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 880;
+    const H = 410;
+    let runoffScale = '2way';
+    let showWave20 = false;
+
+    function fmt(n, d = 2) {
+      return Number(n).toFixed(d).replace('.', ',');
+    }
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.classList.add('visible');
+      const rect = wrap.getBoundingClientRect();
+      const tw = tooltip.offsetWidth || 220;
+      const th = tooltip.offsetHeight || 78;
+      let left = evt.clientX - rect.left + 14;
+      let top = evt.clientY - rect.top - th - 10;
+      if (left + tw > rect.width - 8) left = evt.clientX - rect.left - tw - 14;
+      if (left < 8) left = 8;
+      if (top < 8) top = evt.clientY - rect.top + 16;
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+    }
+
+    function hideTip() {
+      tooltip.classList.remove('visible');
+    }
+
+    function render() {
+      svg.innerHTML = '';
+
+      // ============================================================
+      // PANEL A (LEFT): Exit Polls vs Pre-election <=14d (2021–2026)
+      // ============================================================
+      const ax0 = 48;
+      const aw = 392;
+      const ay0 = 44;
+      const ah = 278;
+      const ay1 = ay0 + ah;
+      const ayMax = 6.2;
+      const ayS = (v) => ay1 - (v / ayMax) * ah;
+      const nHist = DATA.history.length;
+      const slotW = aw / nHist;
+
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: ax0 + aw / 2,
+            y: 22,
+            'text-anchor': 'middle',
+            fill: 'var(--ink)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 11.2,
+            'font-weight': '700',
+          },
+          'А. Екзитполове срещу предизборни анкети (2021–2026)'
+        )
+      );
+
+      // Grid Y
+      [0, 1, 2, 3, 4, 5, 6].forEach((t) => {
+        const y = ayS(t);
+        svg.appendChild(
+          el('line', {
+            x1: ax0,
+            y1: y,
+            x2: ax0 + aw,
+            y2: y,
+            stroke: t === 0 ? 'var(--border-strong)' : 'var(--border)',
+            'stroke-width': t === 0 ? 1.1 : 0.75,
+            'stroke-dasharray': t === 0 ? 'none' : '2,3',
+          })
+        );
+        svg.appendChild(
+          el(
+            'text',
+            {
+              x: ax0 - 8,
+              y: y + 4,
+              'text-anchor': 'end',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 9.8,
+            },
+            String(t)
+          )
+        );
+      });
+
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: 14,
+            y: ay0 + ah / 2,
+            'text-anchor': 'middle',
+            transform: `rotate(-90, 14, ${ay0 + ah / 2})`,
+            fill: 'var(--ink-secondary)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9.8,
+          },
+          'Средна абсолютна грешка — MAE (пр.п.)'
+        )
+      );
+
+      // Legend Panel A
+      const lgA = el('g', { transform: `translate(${ax0 + 6}, ${ay0 + 2})` });
+      lgA.appendChild(el('rect', { x: 0, y: 0, width: 12, height: 8, fill: 'var(--pen-blue-soft)', stroke: 'var(--pen-blue)', 'stroke-width': 1 }));
+      lgA.appendChild(el('text', { x: 16, y: 7.5, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-sans)', 'font-size': 9 }, 'Предизборни (≤14 д.)'));
+      lgA.appendChild(el('rect', { x: 0, y: 14, width: 12, height: 8, fill: 'var(--pen-teal)' }));
+      lgA.appendChild(el('text', { x: 16, y: 21.5, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-sans)', 'font-size': 9 }, 'Екзитпол (2021–Окт 2026)'));
+      lgA.appendChild(el('rect', { x: 0, y: 28, width: 12, height: 8, fill: 'var(--pen-rust)' }));
+      lgA.appendChild(
+        el(
+          'text',
+          { x: 16, y: 35.5, fill: 'var(--pen-rust)', 'font-family': 'var(--font-sans)', 'font-size': 9, 'font-weight': '600' },
+          runoffScale === '2way' ? 'Екзитпол 1 ное 2026 (2-пос.)' : 'Екзитпол 1 ное 2026 (3-пос. с НПН)'
+        )
+      );
+      svg.appendChild(lgA);
+
+      // Callout box explaining Nov 1 runoff
+      const cbX = ax0 + aw - 160;
+      const cbY = ay0 + 44;
+      svg.appendChild(
+        el('rect', {
+          x: cbX,
+          y: cbY,
+          width: 122,
+          height: 44,
+          rx: 2,
+          fill: 'var(--bg-elevated)',
+          stroke: 'var(--pen-rust)',
+          'stroke-width': 1,
+        })
+      );
+      svg.appendChild(
+        el('text', { x: cbX + 61, y: cbY + 14, 'text-anchor': 'middle', fill: 'var(--pen-rust)', 'font-family': 'var(--font-sans)', 'font-size': 8.6, 'font-weight': '700' }, 'Без предизборни анкети')
+      );
+      svg.appendChild(
+        el('text', { x: cbX + 61, y: cbY + 26, 'text-anchor': 'middle', fill: 'var(--pen-rust)', 'font-family': 'var(--font-sans)', 'font-size': 8.6, 'font-weight': '600' }, runoffScale === '2way' ? '3-пос. MAE (с НПН):' : '2-пос. MAE (без НПН):')
+      );
+      svg.appendChild(
+        el('text', { x: cbX + 61, y: cbY + 38, 'text-anchor': 'middle', fill: 'var(--pen-rust)', 'font-family': 'var(--font-mono)', 'font-size': 9, 'font-weight': '700' }, runoffScale === '2way' ? '4,12 пр.п.' : '5,38 пр.п.')
+      );
+
+      // Bars
+      DATA.history.forEach((h, i) => {
+        const cx = ax0 + i * slotW + slotW / 2;
+        const bw = Math.min(13, slotW * 0.36);
+        const g = el('g', { style: 'cursor:pointer' });
+
+        if (!h.is_runoff_2026) {
+          // Pre-election bar
+          const yPre = ayS(h.pre14);
+          g.appendChild(
+            el('rect', {
+              x: cx - bw - 0.5,
+              y: yPre,
+              width: bw,
+              height: ay1 - yPre,
+              fill: 'var(--pen-blue-soft)',
+              stroke: 'var(--pen-blue)',
+              'stroke-width': 1,
+              rx: 1,
+            })
+          );
+          g.appendChild(
+            el(
+              'text',
+              {
+                x: cx - bw / 2 - 0.5,
+                y: yPre - 5,
+                'text-anchor': 'middle',
+                fill: 'var(--ink-secondary)',
+                'font-family': 'var(--font-mono)',
+                'font-size': 8.2,
+              },
+              fmt(h.pre14)
+            )
+          );
+
+          // Exit poll bar
+          const yEx = ayS(h.exit);
+          g.appendChild(
+            el('rect', {
+              x: cx + 0.5,
+              y: yEx,
+              width: bw,
+              height: ay1 - yEx,
+              fill: 'var(--pen-teal)',
+              rx: 1,
+            })
+          );
+          g.appendChild(
+            el(
+              'text',
+              {
+                x: cx + bw / 2 + 0.5,
+                y: yEx - 5,
+                'text-anchor': 'middle',
+                fill: 'var(--pen-teal)',
+                'font-family': 'var(--font-mono)',
+                'font-size': 8.2,
+                'font-weight': '700',
+              },
+              fmt(h.exit)
+            )
+          );
+        } else {
+          // Towering crimson bar for 1 Nov 2026 runoff
+          const val = runoffScale === '2way' ? h.exit : h.exit_3way;
+          const yEx = ayS(val);
+          g.appendChild(
+            el('rect', {
+              x: cx - bw * 0.65,
+              y: yEx,
+              width: bw * 1.4,
+              height: ay1 - yEx,
+              fill: 'var(--pen-rust)',
+              rx: 1.5,
+            })
+          );
+          g.appendChild(
+            el(
+              'text',
+              {
+                x: cx,
+                y: yEx - 7,
+                'text-anchor': 'middle',
+                fill: 'var(--pen-rust)',
+                'font-family': 'var(--font-mono)',
+                'font-size': 10,
+                'font-weight': '700',
+              },
+              fmt(val)
+            )
+          );
+        }
+
+        // Rotated X label
+        const lx = cx;
+        const ly = ay1 + 12;
+        svg.appendChild(
+          el(
+            'text',
+            {
+              x: lx,
+              y: ly,
+              'text-anchor': 'end',
+              transform: `rotate(-42, ${lx}, ${ly})`,
+              fill: h.is_runoff_2026 ? 'var(--pen-rust)' : 'var(--ink-secondary)',
+              'font-family': 'var(--font-sans)',
+              'font-size': 8.8,
+              'font-weight': h.is_runoff_2026 ? '700' : '400',
+            },
+            `${h.label} ${h.sub}`
+          )
+        );
+
+        const tipHtml = h.is_runoff_2026
+          ? `<strong>Балотаж 1 ноември 2026</strong><br/>Екзитпол MAE (2-пос.): <strong>5,38 пр.п.</strong> (5,7× повече от 2021 г.)<br/>Екзитпол MAE (3-пос. с НПН): <strong>4,12 пр.п.</strong><br/>Няма публикувани предизборни анкети.`
+          : `<strong>${h.label} ${h.sub}</strong><br/>Предизборни (≤14 д.): <strong>${fmt(h.pre14)} пр.п.</strong><br/>Екзитполове MAE: <strong>${fmt(h.exit)} пр.п.</strong>`;
+        g.addEventListener('mouseenter', (evt) => showTip(evt, tipHtml));
+        g.addEventListener('mousemove', (evt) => showTip(evt, tipHtml));
+        g.addEventListener('mouseleave', hideTip);
+        svg.appendChild(g);
+      });
+
+      // ============================================================
+      // PANEL B (RIGHT): 1 Nov 2026 Exit Poll vs 100% Parallel Count
+      // ============================================================
+      const bx0 = 548;
+      const bw = 310;
+      const by0 = 66;
+      const bh = 256;
+      const by1 = by0 + bh;
+      const bxMin = 47.5;
+      const bxMax = 62.5;
+      const bxS = (v) => bx0 + ((v - bxMin) / (bxMax - bxMin)) * bw;
+
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: bx0 + bw / 2 - 20,
+            y: 22,
+            'text-anchor': 'middle',
+            fill: 'var(--ink)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 11.2,
+            'font-weight': '700',
+          },
+          'Б. Балотаж 1 ное 2026: екзитполът подцени Йотова с 5–7 пр.п.'
+        )
+      );
+
+      // Legend Panel B
+      const lgB = el('g', { transform: `translate(${bx0 - 10}, 34)` });
+      lgB.appendChild(el('circle', { cx: 6, cy: 6, r: 4.5, fill: 'var(--pen-rust)' }));
+      lgB.appendChild(el('text', { x: 15, y: 9.5, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-sans)', 'font-size': 9.2 }, 'Екзитпол (19:00–19:30)'));
+      lgB.appendChild(el('polygon', { points: '152,1.5 157,6.5 152,11.5 147,6.5', fill: 'var(--pen-teal)' }));
+      lgB.appendChild(el('text', { x: 162, y: 9.5, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-sans)', 'font-size': 9.2 }, 'Паралелно преброяване (100%)'));
+      svg.appendChild(lgB);
+
+      // X Grid ticks
+      [48, 50, 52, 54, 56, 58, 60, 62].forEach((t) => {
+        const x = bxS(t);
+        svg.appendChild(
+          el('line', {
+            x1: x,
+            y1: by0,
+            x2: x,
+            y2: by1,
+            stroke: 'var(--border)',
+            'stroke-width': 0.75,
+            'stroke-dasharray': '2,3',
+          })
+        );
+        svg.appendChild(
+          el(
+            'text',
+            {
+              x,
+              y: by1 + 17,
+              'text-anchor': 'middle',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 9.8,
+            },
+            `${t}%`
+          )
+        );
+      });
+
+      svg.appendChild(el('line', { x1: bx0, y1: by1, x2: bx0 + bw, y2: by1, stroke: 'var(--border-strong)', 'stroke-width': 1 }));
+
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: bx0 + bw / 2,
+            y: H - 14,
+            'text-anchor': 'middle',
+            fill: 'var(--ink-secondary)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9.5,
+          },
+          'Дял на Илияна Йотова от всички валидни бюлетини (вкл. НПН)'
+        )
+      );
+
+      // Vertical CIK reference lines: Total 57.57% (solid) and Domestic 58.53% (dashed)
+      const xCikTot = bxS(DATA.cik.total_iot);
+      const xCikDom = bxS(DATA.cik.domestic_iot);
+      svg.appendChild(
+        el('line', {
+          x1: xCikTot,
+          y1: by0 - 4,
+          x2: xCikTot,
+          y2: by1,
+          stroke: 'var(--ink)',
+          'stroke-width': 2.2,
+        })
+      );
+      svg.appendChild(
+        el('line', {
+          x1: xCikDom,
+          y1: by0 - 4,
+          x2: xCikDom,
+          y2: by1,
+          stroke: 'var(--ink-secondary)',
+          'stroke-width': 1.4,
+          'stroke-dasharray': '4,3',
+        })
+      );
+
+      svg.appendChild(
+        el('text', { x: xCikTot - 5, y: by0 + 10, 'text-anchor': 'end', fill: 'var(--ink)', 'font-family': 'var(--font-sans)', 'font-size': 8.8, 'font-weight': '700' }, 'ЦИК общо')
+      );
+      svg.appendChild(
+        el('text', { x: xCikTot - 5, y: by0 + 21, 'text-anchor': 'end', fill: 'var(--ink)', 'font-family': 'var(--font-mono)', 'font-size': 9, 'font-weight': '700' }, '57,57%')
+      );
+      svg.appendChild(
+        el('text', { x: xCikDom + 5, y: by0 + 10, 'text-anchor': 'start', fill: 'var(--ink-secondary)', 'font-family': 'var(--font-sans)', 'font-size': 8.6, 'font-weight': '600' }, 'ЦИК в страната')
+      );
+      svg.appendChild(
+        el('text', { x: xCikDom + 5, y: by0 + 21, 'text-anchor': 'start', fill: 'var(--ink-secondary)', 'font-family': 'var(--font-mono)', 'font-size': 8.8 }, '58,53%')
+      );
+
+      // Agency Dumbbell Rows
+      const rowAreaTop = by0 + 34;
+      const rowStep = 34;
+      DATA.nov1.forEach((a, i) => {
+        const yC = rowAreaTop + i * rowStep;
+        const xEx = bxS(a.exit_iot);
+        const xEnd = a.parallel_iot !== null ? bxS(a.parallel_iot) : xCikTot;
+
+        const g = el('g', { style: 'cursor:pointer' });
+
+        // Agency label on left
+        g.appendChild(
+          el(
+            'text',
+            {
+              x: bx0 - 8,
+              y: yC - 1,
+              'text-anchor': 'end',
+              fill: 'var(--ink)',
+              'font-family': 'var(--font-sans)',
+              'font-size': 10,
+              'font-weight': '600',
+            },
+            a.name
+          )
+        );
+        g.appendChild(
+          el(
+            'text',
+            {
+              x: bx0 - 8,
+              y: yC + 10,
+              'text-anchor': 'end',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 8.5,
+            },
+            `(${a.time})`
+          )
+        );
+
+        // Connector line
+        g.appendChild(
+          el('line', {
+            x1: xEx,
+            y1: yC,
+            x2: xEnd,
+            y2: yC,
+            stroke: 'var(--border-strong)',
+            'stroke-width': 2,
+            opacity: 0.35,
+          })
+        );
+
+        // Optional 20:00 wave marker
+        if (showWave20 && a.exit20_iot !== null) {
+          const x20 = bxS(a.exit20_iot);
+          g.appendChild(
+            el('circle', {
+              cx: x20,
+              cy: yC,
+              r: 4.2,
+              fill: 'var(--bg-elevated)',
+              stroke: 'var(--pen-amber)',
+              'stroke-width': 2,
+            })
+          );
+        }
+
+        // Exit poll red dot
+        g.appendChild(
+          el('circle', {
+            cx: xEx,
+            cy: yC,
+            r: 5.5,
+            fill: 'var(--pen-rust)',
+            stroke: 'var(--bg-elevated)',
+            'stroke-width': 1.4,
+          })
+        );
+        g.appendChild(
+          el(
+            'text',
+            {
+              x: xEx - 8,
+              y: yC + 3.5,
+              'text-anchor': 'end',
+              fill: 'var(--pen-rust)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 9.2,
+              'font-weight': '700',
+            },
+            `${fmt(a.exit_iot, 1)}%`
+          )
+        );
+
+        // 100% Parallel count teal diamond
+        if (a.parallel_iot !== null) {
+          const xP = bxS(a.parallel_iot);
+          g.appendChild(
+            el('polygon', {
+              points: `${xP},${yC - 6.2} ${xP + 6.2},${yC} ${xP},${yC + 6.2} ${xP - 6.2},${yC}`,
+              fill: 'var(--pen-teal)',
+              stroke: 'var(--bg-elevated)',
+              'stroke-width': 1.3,
+            })
+          );
+          const lblRight = a.parallel_iot >= 58.0;
+          const lblBelow = a.name === 'Алфа Рисърч';
+          g.appendChild(
+            el(
+              'text',
+              {
+                x: lblRight ? xP + 9 : xP - 8,
+                y: lblRight ? yC + 3.5 : lblBelow ? yC + 13 : yC - 6,
+                'text-anchor': lblRight ? 'start' : 'end',
+                fill: 'var(--pen-teal)',
+                'font-family': 'var(--font-mono)',
+                'font-size': 9.2,
+                'font-weight': '700',
+              },
+              `${fmt(a.parallel_iot, 1)}%`
+            )
+          );
+        }
+
+        const w20Line =
+          a.exit20_iot !== null
+            ? `<br/>Екзитпол 20:00 ч.: <strong>${fmt(a.exit20_iot, 1)}%</strong> / ${fmt(a.exit20_gyu, 1)}%`
+            : '';
+        const parLine =
+          a.parallel_iot !== null
+            ? `<br/>Паралелно 100%: <strong>${fmt(a.parallel_iot, 1)}%</strong> / ${fmt(a.parallel_gyu, 1)}%`
+            : `<br/>Паралелно 100%: няма обявено`;
+        const tipHtml = `<strong>${a.name} (${a.time})</strong><br/>
+          Екзитпол: <strong>${fmt(a.exit_iot, 1)}%</strong> Йотова / ${fmt(a.exit_gyu, 1)}% Гюров / ${fmt(a.exit_nota, 1)}% НПН${w20Line}${parLine}<br/>
+          Грешка Йотова (спрямо ЦИК общо): <strong>${fmt(a.err_total)} пр.п.</strong> (2-пос. MAE: ${fmt(a.mae_2way)})`;
+
+        g.addEventListener('mouseenter', (evt) => showTip(evt, tipHtml));
+        g.addEventListener('mousemove', (evt) => showTip(evt, tipHtml));
+        g.addEventListener('mouseleave', hideTip);
+        svg.appendChild(g);
+      });
+
+      // Bottom summary arrow + note box inside Panel B
+      const yArr = by1 - 48;
+      svg.appendChild(
+        el('line', {
+          x1: bxS(51.38),
+          y1: yArr,
+          x2: xCikTot - 2,
+          y2: yArr,
+          stroke: 'var(--pen-rust)',
+          'stroke-width': 1.6,
+        })
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: xCikTot - 6,
+            y: yArr + 12,
+            'text-anchor': 'end',
+            fill: 'var(--pen-rust)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 8.4,
+            'font-weight': '700',
+          },
+          'Среден пропуск: −6,2 пр.п. (в страната: −7,1 пр.п.)'
+        )
+      );
+
+      svg.appendChild(
+        el('rect', {
+          x: bx0 + 4,
+          y: by1 - 30,
+          width: bw - 8,
+          height: 26,
+          rx: 2,
+          fill: 'var(--bg-elevated)',
+          stroke: 'var(--border)',
+          'stroke-width': 0.85,
+        })
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: bx0 + bw / 2,
+            y: by1 - 19,
+            'text-anchor': 'middle',
+            fill: 'var(--ink-secondary)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 8.2,
+          },
+          'Чужбина (МИР 32): Йотова 41,4% / Гюров 56,4% — сваля общия дял на Йотова.'
+        )
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: bx0 + bw / 2,
+            y: by1 - 8,
+            'text-anchor': 'middle',
+            fill: 'var(--ink-secondary)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 8.2,
+          },
+          'Паралелното преброяване в същите секции улучва резултата (56,6%–58,2%).'
+        )
+      );
+    }
+
+    controls.querySelectorAll('[data-scale]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        controls.querySelectorAll('[data-scale]').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        runoffScale = btn.dataset.scale;
+        render();
+      });
+    });
+
+    waveBtn.addEventListener('click', () => {
+      showWave20 = !showWave20;
+      waveBtn.classList.toggle('active', showWave20);
+      waveBtn.setAttribute('aria-pressed', String(showWave20));
+      render();
+    });
+
+    render();
+  })();
+</script>

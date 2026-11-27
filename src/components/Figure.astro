@@ -1,0 +1,43 @@
+---
+import PlotterFrame from './PlotterFrame.astro';
+
+interface Props {
+  src: string;
+  alt: string;
+  figId?: string;
+  title?: string;
+  caption?: string;
+  wide?: boolean;
+  maxWidth?: string;
+}
+
+const {
+  src,
+  alt,
+  figId = 'IMG',
+  title,
+  caption,
+  wide = false,
+  maxWidth,
+} = Astro.props;
+---
+
+<PlotterFrame figId={figId} title={title} caption={caption} wide={wide} grid={false}>
+  <div class="fig-img-wrap" style={maxWidth ? `max-width: ${maxWidth}; margin-inline: auto;` : undefined}>
+    <img src={src} alt={alt} loading="lazy" />
+  </div>
+</PlotterFrame>
+
+<style>
+  .fig-img-wrap {
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .fig-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

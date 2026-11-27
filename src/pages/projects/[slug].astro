@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectDetailView from '../../views/ProjectDetailView.astro';
+import { getEntryKey, getEntryLang, getProjectSlug } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  const allProjects = await getCollection('projects');
+  const bgProjects = allProjects.filter((p) => getEntryLang(p) === 'bg');
+
+  return bgProjects.map((project) => {
+    const key = getEntryKey(project);
+    const translation =
+      allProjects.find((p) => getEntryLang(p) === 'en' && getEntryKey(p) === key) ?? null;
+
+    return {
+      params: { slug: getProjectSlug(project) },
+      props: { project, translation },
+    };
+  });
+}
+
+const { project, translation } = Astro.props;
+---
+
+<ProjectDetailView project={project} lang="bg" translation={translation} />

@@ -1,0 +1,62 @@
+---
+interface Props {
+  label?: string;
+  variant?: 'note' | 'hypothesis' | 'method';
+}
+
+const { label = 'Бележка', variant = 'note' } = Astro.props;
+---
+
+<aside class:list={['lab-callout', `callout-${variant}`]}>
+  <div class="callout-head mono">{label}</div>
+  <div class="callout-body">
+    <slot />
+  </div>
+</aside>
+
+<style>
+  .lab-callout {
+    margin: 1.8rem 0;
+    padding: 1rem 1.2rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: var(--radius);
+  }
+
+  .callout-hypothesis {
+    border-left-color: var(--pen-amber);
+  }
+
+  .callout-method {
+    border-left-color: var(--pen-blue);
+  }
+
+  .callout-head {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .callout-hypothesis .callout-head {
+    color: var(--pen-amber);
+  }
+
+  .callout-method .callout-head {
+    color: var(--pen-blue);
+  }
+
+  .callout-body {
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+  }
+
+  .callout-body :global(p:last-child),
+  .callout-body :global(ol:last-child),
+  .callout-body :global(ul:last-child) {
+    margin-bottom: 0;
+  }
+</style>

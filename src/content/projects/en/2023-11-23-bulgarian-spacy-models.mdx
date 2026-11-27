@@ -1,0 +1,37 @@
+---
+title: "Bulgarian spaCy models"
+description: "Bulgarian spaCy NLP pipelines trained on a corpus of news articles — tokenization, lemmatization, POS tagging, morphological and dependency parsing, and Named Entity Recognition (NER)."
+date: 2023-11-28
+stack: ["Python", "spaCy", "NLP", "NER"]
+status: "open-source"
+preview: "/media/projects/streamlit_demo.png"
+github: "https://github.com/sakelariev/bulgarian-spacy-models"
+huggingface: "https://huggingface.co/sakelariev"
+codeId: "PRJ // 04"
+lang: "en"
+translationKey: "bulgarian-spacy-models"
+---
+
+import Figure from '../../../components/Figure.astro';
+
+[spaCy](https://spacy.io) is easily one of the cleanest and most capable NLP libraries in Python (honestly, in any language, if you ask me). Bulgarian is still missing from [spaCy's officially supported languages](https://spacy.io/models), and an official pipeline is unlikely to appear anytime soon because of the restrictive license (`CC-BY-NC-SA-3.0`) of the [Bulgarian Treebank](https://universaldependencies.org/treebanks/bg_btb/index.html), which prohibits commercial use — and Explosion (the creators of spaCy) do not ship official models under non-commercial licenses ([see this discussion](https://github.com/explosion/spaCy/discussions/11957)). Still, an unofficial Bulgarian spaCy pipeline is genuinely useful for educational and research work. I built three Bulgarian models that also include **Named Entity Recognition (NER)** — a capability missing from other open-source Bulgarian NLP models.
+
+<Figure
+  src="/media/projects/streamlit_demo.png"
+  alt="Demo of the Bulgarian spaCy NER models"
+  figId="FIG. 01"
+  title="STREAMLIT DEMO // BG_NEWS NER"
+/>
+
+## Data
+
+The NER component was trained on Bulgarian online news articles, which is why all model names start with `bg_news`. The NER parser currently predicts three entity types — `Location`, `Person`, and `Organisation` — with plans for future updates adding more classes and a broader corpus covering government documents, social media, news, and fiction.
+
+## License
+
+`CC-BY-NC-SA-3.0`
+
+## Links
+
+- Documentation and spaCy projects to reproduce the models: [GitHub →](https://github.com/sakelariev/bulgarian-spacy-models)
+- Ready-to-install model packages: [HuggingFace →](https://huggingface.co/sakelariev)

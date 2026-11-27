@@ -1,0 +1,122 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import categories from '../../data/reddit-categories.json';
+
+const maxProp = Math.max(...categories.map((c) => c.proportion));
+---
+
+<PlotterFrame
+  figId="FIG. 04"
+  title="ОНТОЛОГИЯ НА ТЕМИТЕ // ПРОПОРЦИЯ ОТ ПУБЛИКАЦИИТЕ"
+  caption="Фиг. 4 — Категории теми в r/bulgaria и техният относителен дял от всички класифицирани публикации."
+  source="BERTopic + ръчна таксономия"
+  wide={true}
+>
+  <div slot="controls" class="mono" style="font-size: 0.71rem; color: var(--ink-muted);">
+    14 категории · общо 100%
+  </div>
+
+  <div class="cat-chart">
+    {categories.map((cat, idx) => {
+      const pct = (cat.proportion * 100).toFixed(1);
+      const widthPct = ((cat.proportion / maxProp) * 100).toFixed(2);
+      const penColor =
+        idx === 0
+          ? 'var(--pen-rust)'
+          : idx === 1
+          ? 'var(--pen-teal)'
+          : idx < 5
+          ? 'var(--pen-amber)'
+          : 'var(--pen-blue)';
+      return (
+        <div class="cat-row">
+          <div class="cat-label" title={cat.name}>
+            <span class="cat-rank mono">{String(idx + 1).padStart(2, '0')}</span>
+            <span>{cat.name}</span>
+          </div>
+          <div class="cat-track">
+            <div class="cat-bar" style={`width: ${widthPct}%; background: ${penColor};`}></div>
+          </div>
+          <div class="cat-val mono">{pct}%</div>
+        </div>
+      );
+    })}
+  </div>
+</PlotterFrame>
+
+<style>
+  .cat-chart {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.25rem 0;
+  }
+
+  .cat-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 280px) 1fr 48px;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.22rem 0.35rem;
+    border-radius: var(--radius);
+    transition: background-color 0.12s ease;
+  }
+
+  .cat-row:hover {
+    background: var(--bg-subtle);
+  }
+
+  .cat-label {
+    font-size: 0.82rem;
+    color: var(--ink);
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .cat-rank {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .cat-track {
+    height: 14px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cat-bar {
+    height: 100%;
+    opacity: 0.88;
+    transition: opacity 0.15s ease;
+  }
+
+  .cat-row:hover .cat-bar {
+    opacity: 1;
+  }
+
+  .cat-val {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: right;
+    color: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .cat-row {
+      grid-template-columns: 1fr 44px;
+      gap: 0.25rem 0.6rem;
+    }
+    .cat-track {
+      grid-column: 1 / 2;
+    }
+    .cat-val {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
+</style>

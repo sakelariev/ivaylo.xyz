@@ -1,0 +1,510 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import chartData from '../../data/agency-accuracy-2026/charts.json';
+
+const payload = JSON.stringify(chartData.elections_over_time);
+---
+
+<PlotterFrame
+  figId="FIG. 01"
+  title="ТОЧНОСТТА НА СОЦИОЛОЗИТЕ СЕ ОПРЕДЕЛЯ ОТ ШОКОВЕТЕ (2017–2026)"
+  caption="Средна абсолютна грешка (MAE, пр.п.) по избори, 2017–2026 г. Сивите точки показват отделните предизборни проучвания (n = 304; 2016 г. в бележката). Изберете агенция, за да проследите проучванията ѝ през десетилетието."
+  source="Канонична база данни (2016–2026) · ЦИК · Изравнени дялове"
+  wide={true}
+>
+  <div slot="controls" class="lab-controls" id="eot-controls">
+    <button type="button" class="lab-btn active" data-agency="ALL" aria-pressed="true">Всички (n=304)</button>
+    <button type="button" class="lab-btn" data-agency="Тренд" aria-pressed="false">Тренд</button>
+    <button type="button" class="lab-btn" data-agency="Алфа Рисърч" aria-pressed="false">Алфа Рисърч</button>
+    <button type="button" class="lab-btn" data-agency="Галъп" aria-pressed="false">Галъп</button>
+    <button type="button" class="lab-btn" data-agency="Маркет ЛИНКС" aria-pressed="false">Маркет ЛИНКС</button>
+    <button type="button" class="lab-btn" data-agency="Мяра" aria-pressed="false">Мяра</button>
+  </div>
+
+  <div class="eot-legend mono">
+    <span class="eot-leg"><i class="eot-dot dot-norm"></i> Последните 14 дни (нормален вот)</span>
+    <span class="eot-leg"><i class="eot-dot dot-shock"></i> Индустриален шок</span>
+    <span class="eot-leg"><i class="eot-line-dash"></i> Всички проучвания (*Апр 2021 без ≤33 д.)</span>
+  </div>
+
+  <div class="svg-chart-wrap" id="eot-wrap">
+    <svg
+      id="eot-svg"
+      class="svg-chart"
+      viewBox="0 0 880 430"
+      role="img"
+      aria-label="Средна абсолютна грешка на социологическите проучвания по избори 2017–2026"
+    ></svg>
+    <div id="eot-tooltip" class="chart-tooltip"></div>
+  </div>
+</PlotterFrame>
+
+<style>
+  .eot-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.2rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.72rem;
+    color: var(--ink-secondary);
+  }
+  .eot-leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+  }
+  .eot-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-norm {
+    background: var(--pen-blue);
+  }
+  .dot-shock {
+    background: var(--pen-rust);
+  }
+  .eot-line-dash {
+    width: 18px;
+    height: 0;
+    border-top: 2px dashed var(--ink-muted);
+    display: inline-block;
+  }
+</style>
+
+<script define:vars={{ payload }}>
+  (function () {
+    const ELECTIONS = JSON.parse(payload);
+    const svg = document.getElementById('eot-svg');
+    const wrap = document.getElementById('eot-wrap');
+    const tooltip = document.getElementById('eot-tooltip');
+    const controls = document.getElementById('eot-controls');
+    if (!svg || !wrap || !tooltip) return;
+
+    const NS = 'http://www.w3.org/2000/svg';
+    const W = 880;
+    const H = 430;
+    let selectedAgency = 'ALL';
+
+    function fmt(n, d = 2) {
+      return Number(n).toFixed(d).replace('.', ',');
+    }
+
+    function el(tag, attrs = {}, text = null) {
+      const node = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text !== null) node.textContent = text;
+      return node;
+    }
+
+    function showTip(evt, html) {
+      tooltip.innerHTML = html;
+      tooltip.classList.add('visible');
+      const rect = wrap.getBoundingClientRect();
+      const tw = tooltip.offsetWidth || 200;
+      const th = tooltip.offsetHeight || 70;
+      let left = evt.clientX - rect.left + 14;
+      let top = evt.clientY - rect.top - th - 10;
+      if (left + tw > rect.width - 8) left = evt.clientX - rect.left - tw - 14;
+      if (left < 8) left = 8;
+      if (top < 8) top = evt.clientY - rect.top + 16;
+      tooltip.style.left = left + 'px';
+      tooltip.style.top = top + 'px';
+    }
+
+    function hideTip() {
+      tooltip.classList.remove('visible');
+    }
+
+    // Deterministic jitter per dot
+    function jitter(i, j) {
+      const s = Math.sin((i + 1) * 91.7 + (j + 1) * 17.3) * 43758.5453;
+      return ((s - Math.floor(s)) - 0.5) * 20;
+    }
+
+    function render() {
+      svg.innerHTML = '';
+      const ml = 54;
+      const mr = 22;
+      const mt = 24;
+      const mb = 92;
+      const pw = W - ml - mr;
+      const ph = H - mt - mb;
+      const yMax = 6.5;
+
+      const xStep = pw / ELECTIONS.length;
+      const xS = (i) => ml + i * xStep + xStep / 2;
+      const yS = (v) => mt + ph - (Math.min(yMax, v) / yMax) * ph;
+
+      // Shaded Era Bands: 2022–2024 stability (indices 7..10) & 2026 shocks (indices 11..12)
+      const stabX1 = xS(7) - xStep * 0.48;
+      const stabX2 = xS(10) + xStep * 0.48;
+      svg.appendChild(
+        el('rect', {
+          x: stabX1,
+          y: mt,
+          width: stabX2 - stabX1,
+          height: ph,
+          fill: 'var(--pen-teal-soft)',
+          opacity: 0.65,
+        })
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: (stabX1 + stabX2) / 2,
+            y: mt + 20,
+            'text-anchor': 'middle',
+            fill: 'var(--pen-teal)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 10.5,
+            'font-weight': '700',
+          },
+          '2022–2024: период на стабилност'
+        )
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: (stabX1 + stabX2) / 2,
+            y: mt + 34,
+            'text-anchor': 'middle',
+            fill: 'var(--pen-teal)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9.8,
+          },
+          '(ср. MAE 1,21 пр.п. в последните 14 дни)'
+        )
+      );
+
+      const shockX1 = xS(11) - xStep * 0.48;
+      const shockX2 = xS(12) + xStep * 0.48;
+      svg.appendChild(
+        el('rect', {
+          x: shockX1,
+          y: mt,
+          width: shockX2 - shockX1,
+          height: ph,
+          fill: 'var(--pen-rust-soft)',
+          opacity: 0.65,
+        })
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: (shockX1 + shockX2) / 2,
+            y: mt + 20,
+            'text-anchor': 'middle',
+            fill: 'var(--pen-rust)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 10.5,
+            'font-weight': '700',
+          },
+          '2026: завръщане'
+        )
+      );
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: (shockX1 + shockX2) / 2,
+            y: mt + 34,
+            'text-anchor': 'middle',
+            fill: 'var(--pen-rust)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 10.5,
+            'font-weight': '700',
+          },
+          'на шоковете'
+        )
+      );
+
+      // Horizontal Y grid
+      [0, 1, 2, 3, 4, 5, 6].forEach((t) => {
+        const y = yS(t);
+        svg.appendChild(
+          el('line', {
+            x1: ml,
+            y1: y,
+            x2: W - mr,
+            y2: y,
+            stroke: t === 0 ? 'var(--border-strong)' : 'var(--border)',
+            'stroke-width': t === 0 ? 1.1 : 0.75,
+            'stroke-dasharray': t === 0 ? 'none' : '2,3',
+          })
+        );
+        svg.appendChild(
+          el(
+            'text',
+            {
+              x: ml - 10,
+              y: y + 4,
+              'text-anchor': 'end',
+              fill: 'var(--ink-muted)',
+              'font-family': 'var(--font-mono)',
+              'font-size': 10.5,
+            },
+            String(t)
+          )
+        );
+      });
+
+      // Y axis title
+      svg.appendChild(
+        el(
+          'text',
+          {
+            x: 15,
+            y: mt + ph / 2,
+            'text-anchor': 'middle',
+            transform: `rotate(-90, 15, ${mt + ph / 2})`,
+            fill: 'var(--ink-secondary)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 10.5,
+          },
+          'Средна абсолютна грешка — MAE (пр.п.)'
+        )
+      );
+
+      // 2016 note box (top-left)
+      svg.appendChild(
+        el('rect', {
+          x: ml + 8,
+          y: mt + 6,
+          width: 162,
+          height: 50,
+          rx: 2,
+          fill: 'var(--bg-elevated)',
+          stroke: 'var(--border)',
+          'stroke-width': 1,
+          opacity: 0.94,
+        })
+      );
+      svg.appendChild(
+        el('text', { x: ml + 15, y: mt + 21, fill: 'var(--ink)', 'font-family': 'var(--font-mono)', 'font-size': 9.2, 'font-weight': '600' }, 'Бележка за 2016 г. (n = 3):')
+      );
+      svg.appendChild(
+        el('text', { x: ml + 15, y: mt + 35, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-mono)', 'font-size': 9 }, 'I тур (n=1): MAE 5,72 пр.п.')
+      );
+      svg.appendChild(
+        el('text', { x: ml + 15, y: mt + 48, fill: 'var(--ink-secondary)', 'font-family': 'var(--font-mono)', 'font-size': 9 }, 'Балотаж (n=2): MAE 12,10 пр.п.')
+      );
+
+      // Individual poll dots (304)
+      ELECTIONS.forEach((e, i) => {
+        const cxBase = xS(i);
+        e.dots.forEach((d, j) => {
+          const isHl = selectedAgency !== 'ALL' && d.agency === selectedAgency;
+          const dimmed = selectedAgency !== 'ALL' && !isHl;
+          const cx = cxBase + jitter(i, j);
+          const cy = yS(d.mae);
+          const dot = el('circle', {
+            cx,
+            cy,
+            r: isHl ? 4.4 : 2.8,
+            fill: isHl ? 'var(--pen-amber)' : 'var(--ink-muted)',
+            opacity: dimmed ? 0.14 : isHl ? 0.95 : 0.34,
+            stroke: isHl ? 'var(--ink)' : 'none',
+            'stroke-width': isHl ? 1.1 : 0,
+            style: 'cursor:pointer',
+          });
+          dot.addEventListener('mouseenter', (evt) => {
+            dot.setAttribute('r', '5.5');
+            dot.setAttribute('opacity', '1');
+            showTip(
+              evt,
+              `<strong>${d.agency}</strong> · ${e.label}<br/>MAE: <strong>${fmt(d.mae)} пр.п.</strong><br/>${d.days} дни преди вота${d.late14 ? ' (≤14 дни)' : ''}`
+            );
+          });
+          dot.addEventListener('mousemove', (evt) => {
+            showTip(
+              evt,
+              `<strong>${d.agency}</strong> · ${e.label}<br/>MAE: <strong>${fmt(d.mae)} пр.п.</strong><br/>${d.days} дни преди вота${d.late14 ? ' (≤14 дни)' : ''}`
+            );
+          });
+          dot.addEventListener('mouseleave', () => {
+            dot.setAttribute('r', isHl ? '4.4' : '2.8');
+            dot.setAttribute('opacity', dimmed ? '0.14' : isHl ? '0.95' : '0.34');
+            hideTip();
+          });
+          svg.appendChild(dot);
+        });
+      });
+
+      // Dashed line: All polls MAE
+      const allPts = ELECTIONS.map((e, i) => `${xS(i)},${yS(e.mae_all)}`).join(' ');
+      svg.appendChild(
+        el('polyline', {
+          points: allPts,
+          fill: 'none',
+          stroke: 'var(--ink-muted)',
+          'stroke-width': 1.5,
+          'stroke-dasharray': '5,4',
+          opacity: 0.8,
+        })
+      );
+
+      // Solid line segments: <=14 days MAE (broken across Apr 2021 where mae_late is null)
+      let seg = [];
+      const flushSeg = () => {
+        if (seg.length >= 2) {
+          svg.appendChild(
+            el('polyline', {
+              points: seg.map((p) => p.join(',')).join(' '),
+              fill: 'none',
+              stroke: 'var(--pen-blue)',
+              'stroke-width': 2.5,
+            })
+          );
+        }
+        seg = [];
+      };
+      ELECTIONS.forEach((e, i) => {
+        if (e.mae_late !== null) seg.push([xS(i), yS(e.mae_late)]);
+        else flushSeg();
+      });
+      flushSeg();
+
+      // Callout annotations for the 3 major shocks
+      const callouts = [
+        { idx: 4, text1: 'Ное 2021:', text2: 'ПП −11,1 пр.п.', dx: 0, dy: -66 },
+        { idx: 11, text1: 'Апр 2026:', text2: 'ПБ −11,4 пр.п.', dx: -44, dy: -74 },
+        { idx: 12, text1: 'Окт 2026 (I тур):', text2: 'Йотова +10,4 пр.п.', dx: -16, dy: -68 },
+      ];
+      callouts.forEach((c) => {
+        const e = ELECTIONS[c.idx];
+        const px = xS(c.idx);
+        const py = yS(e.mae_late);
+        const bx = px + c.dx;
+        const by = py + c.dy;
+        svg.appendChild(
+          el('line', {
+            x1: bx,
+            y1: by + 16,
+            x2: px,
+            y2: py - 8,
+            stroke: 'var(--pen-rust)',
+            'stroke-width': 1.2,
+          })
+        );
+        svg.appendChild(
+          el('rect', {
+            x: bx - 54,
+            y: by - 14,
+            width: 108,
+            height: 30,
+            rx: 2,
+            fill: 'var(--bg-elevated)',
+            stroke: 'var(--pen-rust)',
+            'stroke-width': 1.1,
+          })
+        );
+        svg.appendChild(
+          el('text', { x: bx, y: by - 2, 'text-anchor': 'middle', fill: 'var(--pen-rust)', 'font-family': 'var(--font-sans)', 'font-size': 9.2, 'font-weight': '700' }, c.text1)
+        );
+        svg.appendChild(
+          el('text', { x: bx, y: by + 10, 'text-anchor': 'middle', fill: 'var(--pen-rust)', 'font-family': 'var(--font-mono)', 'font-size': 9.2, 'font-weight': '600' }, c.text2)
+        );
+      });
+
+      // Election nodes + numeric labels + rotated X labels
+      ELECTIONS.forEach((e, i) => {
+        const cx = xS(i);
+        const isApr21 = e.mae_late === null;
+        const val = isApr21 ? e.mae_all : e.mae_late;
+        const cy = yS(val);
+        const col = e.shock ? 'var(--pen-rust)' : 'var(--pen-blue)';
+
+        const g = el('g', { style: 'cursor:pointer' });
+
+        if (isApr21) {
+          // Diamond marker for Apr 2021 (all polls only)
+          g.appendChild(
+            el('polygon', {
+              points: `${cx},${cy - 6.5} ${cx + 6.5},${cy} ${cx},${cy + 6.5} ${cx - 6.5},${cy}`,
+              fill: col,
+              stroke: 'var(--bg-elevated)',
+              'stroke-width': 1.5,
+            })
+          );
+        } else {
+          g.appendChild(
+            el('circle', {
+              cx,
+              cy,
+              r: 5.5,
+              fill: col,
+              stroke: 'var(--bg-elevated)',
+              'stroke-width': 1.8,
+            })
+          );
+        }
+
+        const labelBelow = i === 4 || i === 5 || i === 9 || i === 11 || i === 12;
+        g.appendChild(
+          el(
+            'text',
+            {
+              x: cx,
+              y: labelBelow ? cy + 19 : cy - 11,
+              'text-anchor': 'middle',
+              fill: col,
+              'font-family': 'var(--font-mono)',
+              'font-size': 10.5,
+              'font-weight': '700',
+            },
+            fmt(val)
+          )
+        );
+
+        const tipHtml = `<strong>${e.label}</strong> (${e.shock ? 'Шоков вот' : 'Нормален вот'})<br/>
+          MAE ≤14 дни: <strong>${e.mae_late !== null ? fmt(e.mae_late) + ' пр.п.' : 'няма ≤14 д.'}</strong> (n=${e.n_late})<br/>
+          MAE всички: <strong>${fmt(e.mae_all)} пр.п.</strong> (n=${e.n}) · TVD: <strong>${fmt(e.tvd, 1)} пр.п.</strong><br/>
+          <span style="opacity:0.85">${e.note}</span>`;
+
+        g.addEventListener('mouseenter', (evt) => showTip(evt, tipHtml));
+        g.addEventListener('mousemove', (evt) => showTip(evt, tipHtml));
+        g.addEventListener('mouseleave', hideTip);
+        svg.appendChild(g);
+
+        // X axis rotated label
+        const lx = cx;
+        const ly = mt + ph + 14;
+        const lbl = el(
+          'text',
+          {
+            x: lx,
+            y: ly,
+            'text-anchor': 'end',
+            transform: `rotate(-34, ${lx}, ${ly})`,
+            fill: e.shock ? 'var(--ink)' : 'var(--ink-secondary)',
+            'font-family': 'var(--font-sans)',
+            'font-size': 10,
+            'font-weight': e.shock ? '600' : '400',
+          },
+          `${e.label} (n=${e.n})`
+        );
+        svg.appendChild(lbl);
+      });
+    }
+
+    controls.querySelectorAll('.lab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        controls.querySelectorAll('.lab-btn').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        selectedAgency = btn.dataset.agency;
+        render();
+      });
+    });
+
+    render();
+  })();
+</script>

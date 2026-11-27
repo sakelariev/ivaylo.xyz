@@ -1,0 +1,37 @@
+---
+title: "Bulgarian spaCy models"
+description: "Български spaCy модели за анализ на текст, тренирани върху корпус от медийни текстове — токенизация, лематизация, POS tagger, граматичен, морфологичен и синтактичен анализ, Named Entity Recognition (NER)."
+date: 2023-11-28
+stack: ["Python", "spaCy", "NLP", "NER"]
+status: "open-source"
+preview: "/media/projects/streamlit_demo.png"
+github: "https://github.com/sakelariev/bulgarian-spacy-models"
+huggingface: "https://huggingface.co/sakelariev"
+codeId: "PRJ // 04"
+lang: "bg"
+translationKey: "bulgarian-spacy-models"
+---
+
+import Figure from '../../components/Figure.astro';
+
+[spaCy](https://spacy.io) е безспорно една от най-лесните и функционални библиотеки за работа с език с Python (като цяло, с който и да е език, ако питате мен). Българският език все още липсва от [официално поддържаните езици в spaCy](https://spacy.io/models) и едва ли ще се появи официален pipeline в скоро време, заради ограничения лиценз (`CC-BY-NC-SA-3.0`) на [българския Treebank](https://universaldependencies.org/treebanks/bg_btb/index.html), който не разрешава използване с комерсиални цели, а от Explosion (създателите на spaCy) отказват качването на разработки с толкова ограничен лиценз ([за справка тази дискусия](https://github.com/explosion/spaCy/discussions/11957)). И все пак един неофициален български spaCy модел би имал полза поне за образователни или научни цели. Затова създадох три български модела, които включват **Named Entity Recognition (NER)** — функционалност, която липсва в останалите open-source модели за работа с български език.
+
+<Figure
+  src="/media/projects/streamlit_demo.png"
+  alt="Демо на българските spaCy NER модели"
+  figId="FIG. 01"
+  title="STREAMLIT DEMO // BG_NEWS NER"
+/>
+
+## Данни
+
+Данните, на които е трениран NER моделът, са извлечени от български онлайн медии, затова и имената на всички модели започват с `bg_news`. В момента NER parser-ът е трениран с три класа — `Location`, `Person` и `Organisation`, като се планират обновления с нови класове и комбиниран корпус от правителствени документи, социални мрежи, медии и художествена литература.
+
+## Лиценз
+
+`CC-BY-NC-SA-3.0`
+
+## Връзки
+
+- Повече информация и spaCy проекти за репликиране на резултатите: [GitHub →](https://github.com/sakelariev/bulgarian-spacy-models)
+- Всички модели за директна инсталация: [HuggingFace →](https://huggingface.co/sakelariev)

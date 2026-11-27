@@ -1,0 +1,31 @@
+---
+title: "Bulgarian Reddit Ngram Viewer"
+description: "Приложение за визуализиране на различни фрази и думи (N-грами), извлечени от коментарите и постовете на българското Reddit пространство (r/bulgaria)."
+date: 2022-07-24
+stack: ["Python", "Plotly Dash", "NLP", "Pandas"]
+status: "open-source"
+preview: "/media/projects/bg-reddit.png"
+github: "https://github.com/sakelariev/bg-reddit"
+codeId: "PRJ // 03"
+lang: "bg"
+translationKey: "bg-reddit"
+---
+
+import Figure from '../../components/Figure.astro';
+
+<Figure
+  src="/media/projects/bg-reddit.png"
+  alt="Bulgarian Reddit Ngram Viewer интерфейс"
+  figId="FIG. 01"
+  title="BG-REDDIT NGRAM VIEWER // DASH APP"
+  wide={true}
+/>
+
+Приложение за проследяване на честотата на думи и фрази (N-грами) в коментарите и публикациите на [r/bulgaria](https://www.reddit.com/r/bulgaria/), вдъхновено от Google Books Ngram Viewer.
+
+- Коментарите са извлечени с помощта на [subreddit-comments-dl](https://github.com/pistocop/subreddit-comments-dl).
+- Обработката на данните и създаването на N-gram модела могат да бъдат разгледани в този [Jupyter Notebook](https://github.com/sakelariev/bg-reddit/blob/main/clean_transform_data.ipynb).
+- Приложението е написано на **Plotly Dash** и **Python**.
+- Подробно описание на методологията и резултатите ще откриете в [статията за проекта](/posts/2022-06-20-reddit-ngram-viewer/).
+
+[Open Source код в GitHub →](https://github.com/sakelariev/bg-reddit)

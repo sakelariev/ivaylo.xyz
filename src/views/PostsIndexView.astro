@@ -1,0 +1,305 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  UI,
+  fmtDate,
+  getEntryLang,
+  getPostUrl,
+  selectLocalizedEntries,
+  type Lang,
+} from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang].postsIndex;
+const homeT = UI[lang].home;
+const altUrl = lang === 'bg' ? '/en/posts/' : '/posts/';
+
+const rawPosts = await getCollection('posts', ({ data }) => !data.draft);
+const posts = selectLocalizedEntries(rawPosts, lang);
+const allTags = Array.from(new Set(posts.flatMap((p) => p.data.tags))).sort();
+---
+
+<BaseLayout title={t.title} description={t.description} lang={lang} altUrl={altUrl}>
+  <div class="shell">
+    <header class="page-head">
+      <div class="eyebrow">{t.eyebrow}</div>
+      <h1>{t.heading}</h1>
+      <p class="page-lead">{t.lead}</p>
+    </header>
+
+    <div class="archive-controls">
+      <div class="filter-groups">
+        <div class="tag-bar" id="archive-tag-bar" role="group" aria-label={homeT.tagFilterAria}>
+          <button type="button" class="tag active" data-tag="all" aria-pressed="true">
+            {t.allFilter} ({posts.length})
+          </button>
+          {allTags.map((tag) => (
+            <button type="button" class="tag" data-tag={tag} aria-pressed="false">#{tag}</button>
+          ))}
+        </div>
+        <div class="lang-bar" id="archive-lang-bar" role="group" aria-label={homeT.langFilterAria}>
+          <button type="button" class="tag active" data-lang="all" aria-pressed="true">{t.allFilter}</button>
+          <button type="button" class="tag" data-lang="bg" aria-pressed="false">BG</button>
+          <button type="button" class="tag" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+      <input
+        id="archive-search"
+        type="search"
+        class="archive-search mono"
+        placeholder={t.searchPlaceholder}
+        aria-label={t.searchAria}
+      />
+    </div>
+
+    <ol class="archive-list" id="archive-list">
+      {posts.map((post) => {
+        const postLang = getEntryLang(post);
+        return (
+          <li
+            class="archive-item"
+            data-tags={post.data.tags.join(',')}
+            data-lang={postLang}
+            data-text={`${post.data.title} ${post.data.description} ${post.data.tags.join(' ')}`.toLowerCase()}
+          >
+            <a href={getPostUrl(post)} class="archive-link">
+              <div class="archive-meta mono">
+                <span class="archive-code">{post.data.codeId || 'POST'}</span>
+                <span class:list={['lang-badge', `lang-${postLang}`]}>
+                  {postLang.toUpperCase()}
+                </span>
+                <time datetime={fmtDate(post.data.date)}>{fmtDate(post.data.date)}</time>
+                {post.data.readingTime && <span>· {post.data.readingTime}</span>}
+              </div>
+              <h2 class="archive-title">{post.data.title}</h2>
+              <p class="archive-desc">{post.data.description}</p>
+              <div class="archive-tags">
+                {post.data.tags.map((tag) => (
+                  <span class="mini-tag mono">#{tag}</span>
+                ))}
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+    <p class="empty-filter-msg mono" id="archive-empty-msg" hidden>{t.emptyState}</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-head {
+    margin-bottom: 1.8rem;
+  }
+
+  .page-head h1 {
+    margin-top: 0.45rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .page-lead {
+    color: var(--ink-secondary);
+    max-width: 58ch;
+    margin-bottom: 0;
+  }
+
+  .archive-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding-bottom: 1.1rem;
+    border-bottom: 1.5px solid var(--border-strong);
+    margin-bottom: 0.25rem;
+  }
+
+  .filter-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .tag-bar,
+  .lang-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .tag-bar .tag,
+  .lang-bar .tag {
+    cursor: pointer;
+  }
+
+  .archive-search {
+    font-size: 0.75rem;
+    padding: 0.35rem 0.65rem;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--ink);
+    border-radius: var(--radius);
+    width: 230px;
+  }
+
+  .archive-search:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .archive-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .archive-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .archive-link {
+    display: block;
+    padding: 1.35rem 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.14s ease;
+  }
+
+  .archive-link:hover {
+    background: var(--bg-elevated);
+  }
+
+  .archive-link:hover .archive-title {
+    color: var(--accent);
+  }
+
+  .archive-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.73rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.45rem;
+  }
+
+  .archive-code {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .lang-badge {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 0.08rem 0.34rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-secondary);
+    background: var(--bg-elevated);
+  }
+
+  .lang-badge.lang-en {
+    border-color: var(--pen-blue);
+    color: var(--pen-blue);
+  }
+
+  .archive-title {
+    border: none;
+    padding: 0;
+    margin: 0 0 0.4rem;
+    font-size: 1.2rem;
+    transition: color 0.14s ease;
+  }
+
+  .archive-desc {
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    margin: 0 0 0.65rem;
+    line-height: 1.6;
+  }
+
+  .archive-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .mini-tag {
+    font-size: 0.69rem;
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    padding: 0.14rem 0.42rem;
+    border-radius: var(--radius);
+  }
+
+  .empty-filter-msg {
+    margin: 1.25rem 0 0;
+    padding: 0.85rem 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const tagBar = document.getElementById('archive-tag-bar');
+    const langBar = document.getElementById('archive-lang-bar');
+    const search = document.getElementById('archive-search');
+    const list = document.getElementById('archive-list');
+    const emptyMsg = document.getElementById('archive-empty-msg');
+    if (!tagBar || !langBar || !search || !list) return;
+
+    let activeTag = 'all';
+    let activeLang = 'all';
+
+    function applyFilter() {
+      const q = search.value.trim().toLowerCase();
+      let visible = 0;
+      list.querySelectorAll('.archive-item').forEach((item) => {
+        const tags = (item.getAttribute('data-tags') || '').split(',');
+        const itemLang = item.getAttribute('data-lang') || 'bg';
+        const text = item.getAttribute('data-text') || '';
+        const matchTag = activeTag === 'all' || tags.includes(activeTag);
+        const matchLang = activeLang === 'all' || itemLang === activeLang;
+        const matchQ = !q || text.includes(q);
+        const show = matchTag && matchLang && matchQ;
+        item.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (emptyMsg) emptyMsg.hidden = visible > 0;
+    }
+
+    tagBar.querySelectorAll('[data-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTag = btn.getAttribute('data-tag') || 'all';
+        tagBar.querySelectorAll('[data-tag]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        applyFilter();
+      });
+    });
+
+    langBar.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLang = btn.getAttribute('data-lang') || 'all';
+        langBar.querySelectorAll('[data-lang]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        applyFilter();
+      });
+    });
+
+    search.addEventListener('input', applyFilter);
+  })();
+</script>

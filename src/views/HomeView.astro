@@ -1,0 +1,543 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HomePlotterHero from '../components/charts/HomePlotterHero.astro';
+import {
+  UI,
+  fmtDate,
+  getEntryLang,
+  getPostUrl,
+  getProjectUrl,
+  localePrefix,
+  selectLocalizedEntries,
+  type Lang,
+} from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = UI[lang];
+const prefix = localePrefix(lang);
+const altUrl = lang === 'bg' ? '/en/' : '/';
+
+const rawPosts = await getCollection('posts', ({ data }) => !data.draft);
+const allPosts = selectLocalizedEntries(rawPosts, lang);
+
+const rawProjects = await getCollection('projects');
+const allProjects = selectLocalizedEntries(rawProjects, lang);
+
+const allTags = Array.from(new Set(allPosts.flatMap((p) => p.data.tags))).sort();
+---
+
+<BaseLayout title="ivaylo.xyz" lang={lang} altUrl={altUrl} includePersonSchema={true}>
+  <div class="shell">
+    <!-- Editorial Intro -->
+    <section class="intro-block">
+      <div class="eyebrow">{t.home.eyebrow}</div>
+      {lang === 'bg' ? (
+        <p class="intro-lead">
+          Здравейте, аз съм <strong>Ивайло Сакелариев</strong> — Data Scientist в
+          <a href="https://paperpile.com" target="_blank" rel="noopener">Paperpile</a>.
+          Тук публикувам анализи на онлайн култура, статистика, NLP експерименти с Python и R и
+          интерактивни визуализации на данни.
+        </p>
+      ) : (
+        <p class="intro-lead">
+          Hi, I'm <strong>Ivaylo Sakelariev</strong> — a Data Scientist at
+          <a href="https://paperpile.com" target="_blank" rel="noopener">Paperpile</a>.
+          Here I publish analyses of online culture, statistics, NLP experiments, and interactive
+          data visualizations.
+        </p>
+      )}
+      <div class="intro-links mono">
+        <a href={`${prefix}/about/`}>{t.home.aboutLink}</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="https://github.com/sakelariev" target="_blank" rel="noopener">GitHub</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="https://huggingface.co/sakelariev" target="_blank" rel="noopener">HuggingFace</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="https://twitter.com/sakelariev" target="_blank" rel="noopener">@sakelariev</a>
+      </div>
+    </section>
+
+    <!-- Signature Interactive Plotter Lab -->
+    <section class="hero-viz-section" aria-label={t.home.plotterAria}>
+      <HomePlotterHero lang={lang} />
+    </section>
+
+    <!-- Chronological Editorial Post Index -->
+    <section class="index-section" aria-label={t.home.postsHeading}>
+      <div class="section-head">
+        <h2>{t.home.postsHeading} ({String(allPosts.length).padStart(2, '0')})</h2>
+        <a href={`${prefix}/posts/`}>{t.home.allPostsLink}</a>
+      </div>
+
+      <div class="filter-row">
+        <div class="tag-filter-bar" id="home-tag-filter" role="group" aria-label={t.home.tagFilterAria}>
+          <button type="button" class="tag active" data-tag="all" aria-pressed="true">{t.home.allFilter}</button>
+          {allTags.map((tag) => (
+            <button type="button" class="tag" data-tag={tag} aria-pressed="false">#{tag}</button>
+          ))}
+        </div>
+
+        <div class="lang-filter-bar" id="home-lang-filter" role="group" aria-label={t.home.langFilterAria}>
+          <button type="button" class="tag active" data-lang="all" aria-pressed="true">{t.home.allFilter}</button>
+          <button type="button" class="tag" data-lang="bg" aria-pressed="false">BG</button>
+          <button type="button" class="tag" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+      </div>
+
+      <ol class="post-index" id="home-post-list">
+        {allPosts.map((post) => {
+          const postLang = getEntryLang(post);
+          return (
+            <li
+              class="post-row"
+              data-tags={post.data.tags.join(',')}
+              data-lang={postLang}
+            >
+              <a href={getPostUrl(post)} class="post-row-link">
+                <div class="post-row-meta mono">
+                  <time datetime={fmtDate(post.data.date)}>{fmtDate(post.data.date)}</time>
+                  <div class="post-meta-sub">
+                    <span class:list={['lang-badge', `lang-${postLang}`]}>
+                      {postLang.toUpperCase()}
+                    </span>
+                    {post.data.readingTime && (
+                      <span class="post-read-time">{post.data.readingTime}</span>
+                    )}
+                  </div>
+                </div>
+                <div class="post-row-content">
+                  <h3 class="post-row-title">{post.data.title}</h3>
+                  <p class="post-row-desc">{post.data.description}</p>
+                  <div class="post-row-tags">
+                    {post.data.tags.map((tag) => (
+                      <span class="mini-tag mono">#{tag}</span>
+                    ))}
+                  </div>
+                </div>
+                <span class="post-row-arrow mono" aria-hidden="true">→</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+      <p class="empty-filter-msg mono" id="home-empty-msg" hidden>{t.home.emptyLang}</p>
+    </section>
+
+    <!-- Selected Projects Grid -->
+    <section class="projects-section" aria-label={t.home.projectsHeading}>
+      <div class="section-head">
+        <h2>{t.home.projectsHeading} ({String(allProjects.length).padStart(2, '0')})</h2>
+        <a href={`${prefix}/projects/`}>{t.home.allProjectsLink}</a>
+      </div>
+
+      <div class="project-grid">
+        {allProjects.map((project) => (
+          <article class="project-card">
+            <div class="project-card-top mono">
+              <span class="project-id">{project.data.codeId || fmtDate(project.data.date).slice(0, 4)}</span>
+              <span class:list={['status-badge', `status-${project.data.status}`]}>
+                {t.status[project.data.status]}
+              </span>
+            </div>
+
+            <h3 class="project-card-title">
+              <a href={getProjectUrl(project)}>{project.data.title}</a>
+            </h3>
+
+            <p class="project-card-desc">{project.data.description}</p>
+
+            <div class="project-card-foot">
+              <div class="project-stack">
+                {project.data.stack.map((tech) => (
+                  <span class="mini-tag mono">{tech}</span>
+                ))}
+              </div>
+              <div class="project-links mono">
+                {project.data.github && (
+                  <a href={project.data.github} target="_blank" rel="noopener">GH ↗</a>
+                )}
+                {project.data.huggingface && (
+                  <a href={project.data.huggingface} target="_blank" rel="noopener">HF ↗</a>
+                )}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .intro-block {
+    margin-bottom: 2.2rem;
+  }
+
+  .intro-lead {
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--ink);
+    margin: 0.7rem 0 0.9rem;
+    max-width: 64ch;
+  }
+
+  .intro-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+  }
+
+  .intro-links a {
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .intro-links a:hover {
+    color: var(--accent);
+  }
+
+  .intro-links .dot {
+    color: var(--border);
+  }
+
+  .hero-viz-section {
+    margin-bottom: 3.4rem;
+  }
+
+  .index-section {
+    margin-bottom: 3.6rem;
+  }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .tag-filter-bar,
+  .lang-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .tag-filter-bar .tag,
+  .lang-filter-bar .tag {
+    cursor: pointer;
+  }
+
+  .post-index {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .post-row {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-row-link {
+    display: grid;
+    grid-template-columns: 112px 1fr 22px;
+    gap: 1.15rem;
+    align-items: start;
+    padding: 1.15rem 0.5rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.14s ease;
+  }
+
+  .post-row-link:hover {
+    background: var(--bg-elevated);
+  }
+
+  .post-row-link:hover .post-row-title {
+    color: var(--accent);
+  }
+
+  .post-row-link:hover .post-row-arrow {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+
+  .post-row-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    font-size: 0.75rem;
+    color: var(--ink-muted);
+    padding-top: 0.2rem;
+  }
+
+  .post-meta-sub {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .lang-badge {
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 0.08rem 0.34rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border-strong);
+    color: var(--ink-secondary);
+    background: var(--bg-elevated);
+  }
+
+  .lang-badge.lang-en {
+    border-color: var(--pen-blue);
+    color: var(--pen-blue);
+  }
+
+  .post-read-time {
+    font-size: 0.69rem;
+    opacity: 0.8;
+  }
+
+  .post-row-title {
+    font-size: 1.06rem;
+    font-weight: 600;
+    margin: 0 0 0.35rem;
+    color: var(--ink);
+    line-height: 1.32;
+    transition: color 0.14s ease;
+  }
+
+  .post-row-desc {
+    font-size: 0.89rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    margin: 0 0 0.55rem;
+  }
+
+  .post-row-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+
+  .mini-tag {
+    font-size: 0.68rem;
+    color: var(--ink-muted);
+    background: var(--bg-subtle);
+    padding: 0.14rem 0.42rem;
+    border-radius: var(--radius);
+  }
+
+  .post-row-arrow {
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    padding-top: 0.15rem;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+
+  .empty-filter-msg {
+    margin: 1.25rem 0 0;
+    padding: 0.85rem 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    background: var(--bg-elevated);
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+  }
+
+  /* Projects Grid */
+  .project-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .project-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.05rem 1.1rem;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    width: 7px;
+    height: 7px;
+    border-top: 2px solid var(--border-strong);
+    border-left: 2px solid var(--border-strong);
+  }
+
+  .project-card:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .project-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.69rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.55rem;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+  }
+
+  .status-badge::before {
+    content: '';
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pen-teal);
+  }
+
+  .status-archived::before {
+    background: var(--ink-muted);
+  }
+
+  .project-card-title {
+    font-size: 1rem;
+    margin: 0 0 0.45rem;
+    line-height: 1.3;
+  }
+
+  .project-card-title a {
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .project-card-title a:hover {
+    color: var(--accent);
+  }
+
+  .project-card-desc {
+    font-size: 0.84rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+    margin: 0 0 0.9rem;
+    flex: 1;
+  }
+
+  .project-card-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed var(--border);
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .project-links {
+    display: inline-flex;
+    gap: 0.55rem;
+    font-size: 0.72rem;
+    flex-shrink: 0;
+  }
+
+  .project-links a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .project-links a:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 640px) {
+    .post-row-link {
+      grid-template-columns: 1fr;
+      gap: 0.35rem;
+      padding: 1rem 0.25rem;
+    }
+    .post-row-meta {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .post-row-arrow {
+      display: none;
+    }
+    .project-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (function () {
+    const tagBar = document.getElementById('home-tag-filter');
+    const langBar = document.getElementById('home-lang-filter');
+    const list = document.getElementById('home-post-list');
+    const emptyMsg = document.getElementById('home-empty-msg');
+    if (!tagBar || !langBar || !list) return;
+
+    let activeTag = 'all';
+    let activeLang = 'all';
+
+    function applyFilter() {
+      let visible = 0;
+      list.querySelectorAll('.post-row').forEach((row) => {
+        const tags = (row.getAttribute('data-tags') || '').split(',');
+        const rowLang = row.getAttribute('data-lang') || 'bg';
+        const matchTag = activeTag === 'all' || tags.includes(activeTag);
+        const matchLang = activeLang === 'all' || rowLang === activeLang;
+        const show = matchTag && matchLang;
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (emptyMsg) emptyMsg.hidden = visible > 0;
+    }
+
+    tagBar.querySelectorAll('[data-tag]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTag = btn.getAttribute('data-tag') || 'all';
+        tagBar.querySelectorAll('[data-tag]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        applyFilter();
+      });
+    });
+
+    langBar.querySelectorAll('[data-lang]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLang = btn.getAttribute('data-lang') || 'all';
+        langBar.querySelectorAll('[data-lang]').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        applyFilter();
+      });
+    });
+  })();
+</script>

@@ -1,0 +1,38 @@
+---
+import { getCollection } from 'astro:content';
+import PostDetailView from '../../../views/PostDetailView.astro';
+import { getEntryKey, getEntryLang, getPostSlug } from '../../../i18n/ui';
+
+export async function getStaticPaths() {
+  const allPosts = await getCollection('posts', ({ data }) => !data.draft);
+  const enPosts = allPosts
+    .filter((p) => getEntryLang(p) === 'en')
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+  return enPosts.map((post, idx) => {
+    const key = getEntryKey(post);
+    const translation =
+      allPosts.find((p) => getEntryLang(p) === 'bg' && getEntryKey(p) === key) ?? null;
+
+    return {
+      params: { slug: getPostSlug(post) },
+      props: {
+        post,
+        prevPost: enPosts[idx + 1] ?? null,
+        nextPost: enPosts[idx - 1] ?? null,
+        translation,
+      },
+    };
+  });
+}
+
+const { post, prevPost, nextPost, translation } = Astro.props;
+---
+
+<PostDetailView
+  post={post}
+  lang="en"
+  prevPost={prevPost}
+  nextPost={nextPost}
+  translation={translation}
+/>

@@ -1,0 +1,72 @@
+---
+interface Props {
+  figId?: string;
+  title?: string;
+  caption?: string;
+  source?: string;
+  wide?: boolean;
+  grid?: boolean;
+}
+
+const {
+  figId = 'FIG. 01',
+  title,
+  caption,
+  source,
+  wide = false,
+  grid = true,
+} = Astro.props;
+---
+
+<figure class:list={['plotter-figure', { breakout: wide }]}>
+  <div class="plotter-frame">
+    <div class="plotter-inner">
+      <div class="plotter-bar">
+        <span class="plotter-id">
+          <span class="plotter-id-dot" aria-hidden="true"></span>
+          <span>{figId}</span>
+          {title && <span class="plotter-title-sep">// {title}</span>}
+        </span>
+        <div class="plotter-bar-right">
+          <slot name="controls" />
+        </div>
+      </div>
+
+      <div class:list={['plotter-body', { 'no-grid': !grid }]}>
+        <slot />
+      </div>
+
+      {(caption || source) && (
+        <figcaption class="plotter-caption">
+          {caption && <span>{caption}</span>}
+          {source && <span class="plotter-source">{source}</span>}
+        </figcaption>
+      )}
+    </div>
+  </div>
+</figure>
+
+<style>
+  .plotter-figure {
+    margin: 2rem 0;
+  }
+
+  .plotter-title-sep {
+    font-weight: 400;
+    color: var(--ink-secondary);
+    text-transform: none;
+    letter-spacing: 0.01em;
+  }
+
+  .plotter-bar-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .plotter-source {
+    color: var(--ink-muted);
+    opacity: 0.85;
+  }
+</style>

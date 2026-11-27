@@ -1,0 +1,2926 @@
+{
+  "elections_over_time": [
+    {
+      "idx": 0,
+      "date": "2017-03-26",
+      "label": "Мар 2017 (НС)",
+      "n": 17,
+      "n_late": 8,
+      "mae_all": 1.91,
+      "mae_late": 2.0,
+      "tvd": 7.6,
+      "shock": false,
+      "note": "ГЕРБ–СДС (−4,9), Воля (+3,4)",
+      "dots": [
+        {
+          "agency": "Тренд",
+          "mae": 1.41,
+          "days": 68,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 0.85,
+          "days": 63,
+          "late14": false
+        },
+        {
+          "agency": "Естат",
+          "mae": 2.18,
+          "days": 63,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.19,
+          "days": 55,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.23,
+          "days": 45,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.53,
+          "days": 31,
+          "late14": false
+        },
+        {
+          "agency": "АФИС",
+          "mae": 2.28,
+          "days": 27,
+          "late14": false
+        },
+        {
+          "agency": "Естат",
+          "mae": 2.58,
+          "days": 26,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.24,
+          "days": 21,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.87,
+          "days": 11,
+          "late14": true
+        },
+        {
+          "agency": "Естат",
+          "mae": 2.64,
+          "days": 11,
+          "late14": true
+        },
+        {
+          "agency": "АФИС",
+          "mae": 1.81,
+          "days": 10,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.49,
+          "days": 10,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.99,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.39,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.31,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 1.48,
+          "days": 4,
+          "late14": true
+        }
+      ]
+    },
+    {
+      "idx": 1,
+      "date": "2019-05-26",
+      "label": "Май 2019 (ЕП)",
+      "n": 19,
+      "n_late": 7,
+      "mae_all": 3.16,
+      "mae_late": 2.7,
+      "tvd": 12.7,
+      "shock": true,
+      "note": "БСП (+5,8), ДПС (−5,1)",
+      "dots": [
+        {
+          "agency": "Сова Харис",
+          "mae": 4.65,
+          "days": 125,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.14,
+          "days": 76,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.4,
+          "days": 74,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.4,
+          "days": 61,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 3.62,
+          "days": 47,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.35,
+          "days": 45,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.09,
+          "days": 44,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 5.3,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 4.29,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.9,
+          "days": 26,
+          "late14": false
+        },
+        {
+          "agency": "Спектър",
+          "mae": 3.42,
+          "days": 22,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 3.51,
+          "days": 19,
+          "late14": false
+        },
+        {
+          "agency": "Спектър",
+          "mae": 3.57,
+          "days": 12,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.54,
+          "days": 13,
+          "late14": true
+        },
+        {
+          "agency": "АФИС",
+          "mae": 3.22,
+          "days": 11,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.94,
+          "days": 9,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.38,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 1.69,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.58,
+          "days": 4,
+          "late14": true
+        }
+      ]
+    },
+    {
+      "idx": 2,
+      "date": "2021-04-04",
+      "label": "Апр 2021 (НС)*",
+      "n": 44,
+      "n_late": 0,
+      "mae_all": 4.48,
+      "mae_late": null,
+      "tvd": 14.4,
+      "shock": true,
+      "note": "БСП (+9,8), ИТН (−7,4); *без анкети ≤33 д.",
+      "dots": [
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.3,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.95,
+          "days": 37,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.52,
+          "days": 39,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.24,
+          "days": 44,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.82,
+          "days": 51,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.67,
+          "days": 63,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.74,
+          "days": 75,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.59,
+          "days": 79,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 4.51,
+          "days": 104,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 3.43,
+          "days": 108,
+          "late14": false
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 4.53,
+          "days": 113,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 6.15,
+          "days": 126,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 6.21,
+          "days": 144,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.55,
+          "days": 152,
+          "late14": false
+        },
+        {
+          "agency": "Спектър",
+          "mae": 2.94,
+          "days": 170,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 6.37,
+          "days": 170,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.66,
+          "days": 176,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.07,
+          "days": 177,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.5,
+          "days": 186,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 4.23,
+          "days": 190,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.34,
+          "days": 205,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.6,
+          "days": 211,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 2.8,
+          "days": 222,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 6.7,
+          "days": 236,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.64,
+          "days": 237,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.77,
+          "days": 240,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 4.04,
+          "days": 244,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 5.94,
+          "days": 263,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.9,
+          "days": 248,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 6.3,
+          "days": 277,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 6.27,
+          "days": 293,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 7.64,
+          "days": 283,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 6.29,
+          "days": 305,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.77,
+          "days": 334,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 5.31,
+          "days": 401,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 7.85,
+          "days": 402,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 5.35,
+          "days": 419,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 10.42,
+          "days": 447,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 4.23,
+          "days": 479,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 4.74,
+          "days": 493,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 7.15,
+          "days": 506,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 4.62,
+          "days": 566,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 6.01,
+          "days": 655,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 5.55,
+          "days": 662,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 3,
+      "date": "2021-07-11",
+      "label": "Юли 2021 (НС)",
+      "n": 18,
+      "n_late": 8,
+      "mae_all": 1.68,
+      "mae_late": 1.44,
+      "tvd": 6.8,
+      "shock": false,
+      "note": "БСП (+3,4), ИТН (−2,7)",
+      "dots": [
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.25,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.28,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.52,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 1.43,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 1.26,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.18,
+          "days": 9,
+          "late14": true
+        },
+        {
+          "agency": "Насока",
+          "mae": 1.39,
+          "days": 11,
+          "late14": true
+        },
+        {
+          "agency": "Спектър",
+          "mae": 1.16,
+          "days": 14,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.74,
+          "days": 16,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 2.4,
+          "days": 18,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.39,
+          "days": 23,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 2.11,
+          "days": 26,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.84,
+          "days": 26,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.41,
+          "days": 30,
+          "late14": false
+        },
+        {
+          "agency": "Спектър",
+          "mae": 1.1,
+          "days": 31,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.29,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 2.69,
+          "days": 35,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.84,
+          "days": 45,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 4,
+      "date": "2021-11-14",
+      "label": "Ное 2021 (НС)",
+      "n": 27,
+      "n_late": 11,
+      "mae_all": 3.95,
+      "mae_late": 3.54,
+      "tvd": 17.1,
+      "shock": true,
+      "note": "ПП (−11,1), БСП (+5,4)",
+      "dots": [
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.48,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 4.43,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.05,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 4.07,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 3.6,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.33,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.97,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 3.15,
+          "days": 9,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.35,
+          "days": 12,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.5,
+          "days": 14,
+          "late14": true
+        },
+        {
+          "agency": "Естат",
+          "mae": 3.98,
+          "days": 14,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 3.15,
+          "days": 19,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 4.55,
+          "days": 27,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.7,
+          "days": 28,
+          "late14": false
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 3.89,
+          "days": 33,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.91,
+          "days": 33,
+          "late14": false
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 3.63,
+          "days": 35,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.5,
+          "days": 35,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.43,
+          "days": 49,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 4.87,
+          "days": 55,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 2.58,
+          "days": 59,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 5.08,
+          "days": 60,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 5.32,
+          "days": 60,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 4.31,
+          "days": 65,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 5.02,
+          "days": 84,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 4.84,
+          "days": 107,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 6.07,
+          "days": 109,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 5,
+      "date": "2021-11-14",
+      "label": "Ное 2021 (През. I)",
+      "n": 18,
+      "n_late": 12,
+      "mae_all": 2.37,
+      "mae_late": 2.29,
+      "tvd": 7.6,
+      "shock": false,
+      "note": "Панов (+3,3), Карадайъ (−3,1)",
+      "dots": [
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.44,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 2.73,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 3.13,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.31,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 1.62,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.2,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.67,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.44,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 2.19,
+          "days": 9,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.31,
+          "days": 12,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.48,
+          "days": 14,
+          "late14": true
+        },
+        {
+          "agency": "Естат",
+          "mae": 1.92,
+          "days": 14,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 1.83,
+          "days": 19,
+          "late14": false
+        },
+        {
+          "agency": "Барометър България",
+          "mae": 3.22,
+          "days": 27,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.43,
+          "days": 28,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.66,
+          "days": 33,
+          "late14": false
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 1.5,
+          "days": 35,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.48,
+          "days": 35,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 6,
+      "date": "2021-11-21",
+      "label": "Ное 2021 (Балотаж)",
+      "n": 5,
+      "n_late": 1,
+      "mae_all": 3.24,
+      "mae_late": 2.87,
+      "tvd": 3.2,
+      "shock": true,
+      "note": "Радев (−2,9), Герджиков (+2,9)",
+      "dots": [
+        {
+          "agency": "Медиана",
+          "mae": 2.87,
+          "days": 13,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 4.22,
+          "days": 16,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 0.72,
+          "days": 19,
+          "late14": false
+        },
+        {
+          "agency": "Естат",
+          "mae": 5.52,
+          "days": 21,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 2.88,
+          "days": 40,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 7,
+      "date": "2022-10-02",
+      "label": "Окт 2022 (НС)",
+      "n": 33,
+      "n_late": 9,
+      "mae_all": 1.66,
+      "mae_late": 1.25,
+      "tvd": 7.5,
+      "shock": false,
+      "note": "ПП (−3,0), НПН (−2,5)",
+      "dots": [
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 0.98,
+          "days": 3,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.3,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.03,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 1.38,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 1.48,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.15,
+          "days": 9,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 1.97,
+          "days": 10,
+          "late14": true
+        },
+        {
+          "agency": "СИНПИ",
+          "mae": 1.06,
+          "days": 11,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 0.94,
+          "days": 13,
+          "late14": true
+        },
+        {
+          "agency": "Естат",
+          "mae": 1.01,
+          "days": 15,
+          "late14": false
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 1.74,
+          "days": 15,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 1.89,
+          "days": 20,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 0.8,
+          "days": 22,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.7,
+          "days": 28,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.27,
+          "days": 29,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 0.83,
+          "days": 30,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 0.58,
+          "days": 41,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.2,
+          "days": 58,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 0.89,
+          "days": 82,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.04,
+          "days": 84,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.92,
+          "days": 93,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.38,
+          "days": 144,
+          "late14": false
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 1.62,
+          "days": 146,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.9,
+          "days": 147,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.14,
+          "days": 149,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.76,
+          "days": 171,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.24,
+          "days": 172,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.21,
+          "days": 177,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.55,
+          "days": 187,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.93,
+          "days": 204,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 4.43,
+          "days": 230,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.81,
+          "days": 233,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.7,
+          "days": 256,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 8,
+      "date": "2023-04-02",
+      "label": "Апр 2023 (НС)",
+      "n": 20,
+      "n_late": 8,
+      "mae_all": 1.46,
+      "mae_late": 1.0,
+      "tvd": 6.0,
+      "shock": false,
+      "note": "Левицата (+1,6), ПП–ДБ (+1,3)",
+      "dots": [
+        {
+          "agency": "Екзакта",
+          "mae": 2.18,
+          "days": 57,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 4.74,
+          "days": 103,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.65,
+          "days": 115,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 0.9,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 0.74,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.38,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 0.95,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 0.95,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 0.98,
+          "days": 9,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 1.05,
+          "days": 11,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 1.03,
+          "days": 14,
+          "late14": true
+        },
+        {
+          "agency": "Насока",
+          "mae": 1.0,
+          "days": 19,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.0,
+          "days": 21,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.15,
+          "days": 30,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.33,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 1.46,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.66,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 1.2,
+          "days": 37,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.05,
+          "days": 49,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 0.78,
+          "days": 50,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 9,
+      "date": "2024-06-09",
+      "label": "Юни 2024 (НС)",
+      "n": 31,
+      "n_late": 8,
+      "mae_all": 1.97,
+      "mae_late": 1.25,
+      "tvd": 7.8,
+      "shock": false,
+      "note": "ДПС (−4,0), Величие (−3,3)",
+      "dots": [
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.15,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 1.08,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 1.03,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.04,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 0.91,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 1.28,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 1.81,
+          "days": 8,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.69,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 1.34,
+          "days": 22,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 0.85,
+          "days": 22,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 1.02,
+          "days": 27,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.83,
+          "days": 31,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.37,
+          "days": 38,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.05,
+          "days": 38,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.8,
+          "days": 51,
+          "late14": false
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 2.23,
+          "days": 52,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.88,
+          "days": 65,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.68,
+          "days": 401,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.3,
+          "days": 359,
+          "late14": false
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 2.91,
+          "days": 355,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.03,
+          "days": 349,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.24,
+          "days": 343,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.71,
+          "days": 336,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.68,
+          "days": 334,
+          "late14": false
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.82,
+          "days": 321,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.16,
+          "days": 296,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.34,
+          "days": 275,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.58,
+          "days": 204,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.23,
+          "days": 192,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 2.53,
+          "days": 137,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.38,
+          "days": 126,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 10,
+      "date": "2024-10-27",
+      "label": "Окт 2024 (НС)",
+      "n": 15,
+      "n_late": 7,
+      "mae_all": 1.48,
+      "mae_late": 1.42,
+      "tvd": 7.1,
+      "shock": false,
+      "note": "ДПС–НН (−4,4), Възраждане (+1,6)",
+      "dots": [
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.17,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Екзакта",
+          "mae": 1.38,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.12,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 0.92,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.53,
+          "days": 7,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 1.31,
+          "days": 10,
+          "late14": true
+        },
+        {
+          "agency": "Медиана",
+          "mae": 2.52,
+          "days": 14,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 1.19,
+          "days": 21,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.09,
+          "days": 26,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 1.39,
+          "days": 33,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 1.53,
+          "days": 33,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.78,
+          "days": 65,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 0.89,
+          "days": 79,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.24,
+          "days": 91,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.16,
+          "days": 124,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 11,
+      "date": "2026-04-19",
+      "label": "Апр 2026 (НС)",
+      "n": 45,
+      "n_late": 7,
+      "mae_all": 3.0,
+      "mae_late": 2.47,
+      "tvd": 15.3,
+      "shock": true,
+      "note": "Прогресивна България (−11,4), ГЕРБ–СДС (+6,1)",
+      "dots": [
+        {
+          "agency": "Тренд",
+          "mae": 2.58,
+          "days": 3,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.77,
+          "days": 3,
+          "late14": true
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.14,
+          "days": 4,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 1.85,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 2.63,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Мяра",
+          "mae": 2.38,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 2.91,
+          "days": 13,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.1,
+          "days": 20,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.75,
+          "days": 24,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.55,
+          "days": 29,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.88,
+          "days": 30,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.04,
+          "days": 31,
+          "late14": false
+        },
+        {
+          "agency": "Мяра",
+          "mae": 2.89,
+          "days": 34,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.07,
+          "days": 35,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 2.52,
+          "days": 38,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.56,
+          "days": 48,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.89,
+          "days": 50,
+          "late14": false
+        },
+        {
+          "agency": "ЦАМ",
+          "mae": 2.71,
+          "days": 54,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.42,
+          "days": 60,
+          "late14": false
+        },
+        {
+          "agency": "Мяра",
+          "mae": 2.56,
+          "days": 63,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.07,
+          "days": 65,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.12,
+          "days": 111,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.39,
+          "days": 128,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.13,
+          "days": 133,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.54,
+          "days": 189,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.08,
+          "days": 211,
+          "late14": false
+        },
+        {
+          "agency": "Мяра",
+          "mae": 2.86,
+          "days": 219,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.55,
+          "days": 270,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 3.57,
+          "days": 279,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 3.57,
+          "days": 312,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 2.88,
+          "days": 319,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.07,
+          "days": 336,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.37,
+          "days": 354,
+          "late14": false
+        },
+        {
+          "agency": "Мяра",
+          "mae": 3.62,
+          "days": 371,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.56,
+          "days": 385,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.01,
+          "days": 385,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.25,
+          "days": 399,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 2.97,
+          "days": 413,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.82,
+          "days": 423,
+          "late14": false
+        },
+        {
+          "agency": "Мяра",
+          "mae": 3.83,
+          "days": 427,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.59,
+          "days": 440,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.48,
+          "days": 444,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 4.57,
+          "days": 454,
+          "late14": false
+        },
+        {
+          "agency": "Галъп",
+          "mae": 3.57,
+          "days": 462,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.53,
+          "days": 485,
+          "late14": false
+        }
+      ]
+    },
+    {
+      "idx": 12,
+      "date": "2026-10-25",
+      "label": "Окт 2026 (През. I)",
+      "n": 12,
+      "n_late": 6,
+      "mae_all": 4.16,
+      "mae_late": 3.3,
+      "tvd": 12.7,
+      "shock": true,
+      "note": "Йотова (+10,4), Гюров (−4,3)",
+      "dots": [
+        {
+          "agency": "Галъп",
+          "mae": 3.12,
+          "days": 3,
+          "late14": true
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.14,
+          "days": 3,
+          "late14": true
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.22,
+          "days": 5,
+          "late14": true
+        },
+        {
+          "agency": "Мяра",
+          "mae": 2.83,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 3.35,
+          "days": 6,
+          "late14": true
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 5.13,
+          "days": 8,
+          "late14": true
+        },
+        {
+          "agency": "Галъп",
+          "mae": 4.45,
+          "days": 19,
+          "late14": false
+        },
+        {
+          "agency": "Мяра",
+          "mae": 4.25,
+          "days": 21,
+          "late14": false
+        },
+        {
+          "agency": "Тренд",
+          "mae": 3.81,
+          "days": 23,
+          "late14": false
+        },
+        {
+          "agency": "Алфа Рисърч",
+          "mae": 2.69,
+          "days": 24,
+          "late14": false
+        },
+        {
+          "agency": "Маркет ЛИНКС",
+          "mae": 5.53,
+          "days": 26,
+          "late14": false
+        },
+        {
+          "agency": "Сова Харис",
+          "mae": 9.4,
+          "days": 27,
+          "late14": false
+        }
+      ]
+    }
+  ],
+  "agency_ranking": [
+    {
+      "rank_adj": 1,
+      "rank_raw": 7,
+      "name": "Тренд",
+      "n": 50,
+      "elections": 12,
+      "med_days": 64,
+      "pct_2026": 18,
+      "raw_mae": 2.46,
+      "late_mae": 1.79,
+      "adj_mae": 2.03,
+      "lo": 1.84,
+      "hi": 2.22,
+      "mult": 0.89,
+      "p_below": 98,
+      "tier": "top"
+    },
+    {
+      "rank_adj": 2,
+      "rank_raw": 9,
+      "name": "Алфа Рисърч",
+      "n": 43,
+      "elections": 13,
+      "med_days": 34,
+      "pct_2026": 21,
+      "raw_mae": 2.63,
+      "late_mae": 1.76,
+      "adj_mae": 2.04,
+      "lo": 1.85,
+      "hi": 2.24,
+      "mult": 0.9,
+      "p_below": 97,
+      "tier": "top"
+    },
+    {
+      "rank_adj": 3,
+      "rank_raw": 8,
+      "name": "Галъп",
+      "n": 49,
+      "elections": 12,
+      "med_days": 49,
+      "pct_2026": 22,
+      "raw_mae": 2.53,
+      "late_mae": 1.92,
+      "adj_mae": 2.05,
+      "lo": 1.86,
+      "hi": 2.25,
+      "mult": 0.9,
+      "p_below": 96,
+      "tier": "top"
+    },
+    {
+      "rank_adj": 4,
+      "rank_raw": 3,
+      "name": "ЦАМ",
+      "n": 12,
+      "elections": 6,
+      "med_days": 16,
+      "pct_2026": 17,
+      "raw_mae": 2.15,
+      "late_mae": 1.9,
+      "adj_mae": 2.08,
+      "lo": 1.82,
+      "hi": 2.34,
+      "mult": 0.91,
+      "p_below": 89,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 5,
+      "rank_raw": 13,
+      "name": "Мяра",
+      "n": 8,
+      "elections": 2,
+      "med_days": 48,
+      "pct_2026": 100,
+      "raw_mae": 3.15,
+      "late_mae": 2.61,
+      "adj_mae": 2.13,
+      "lo": 1.84,
+      "hi": 2.44,
+      "mult": 0.94,
+      "p_below": 80,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 6,
+      "rank_raw": 6,
+      "name": "Спектър",
+      "n": 5,
+      "elections": 3,
+      "med_days": 22,
+      "pct_2026": 0,
+      "raw_mae": 2.44,
+      "late_mae": 2.37,
+      "adj_mae": 2.14,
+      "lo": 1.78,
+      "hi": 2.54,
+      "mult": 0.94,
+      "p_below": 74,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 7,
+      "rank_raw": 2,
+      "name": "Насока",
+      "n": 2,
+      "elections": 2,
+      "med_days": 15,
+      "pct_2026": 0,
+      "raw_mae": 1.2,
+      "late_mae": 1.39,
+      "adj_mae": 2.14,
+      "lo": 1.76,
+      "hi": 2.57,
+      "mult": 0.94,
+      "p_below": 73,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 8,
+      "rank_raw": 11,
+      "name": "Маркет ЛИНКС",
+      "n": 48,
+      "elections": 11,
+      "med_days": 65,
+      "pct_2026": 27,
+      "raw_mae": 2.98,
+      "late_mae": 2.19,
+      "adj_mae": 2.19,
+      "lo": 1.98,
+      "hi": 2.41,
+      "mult": 0.96,
+      "p_below": 74,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 9,
+      "rank_raw": 1,
+      "name": "СИНПИ",
+      "n": 1,
+      "elections": 1,
+      "med_days": 11,
+      "pct_2026": 0,
+      "raw_mae": 1.06,
+      "late_mae": 1.06,
+      "adj_mae": 2.2,
+      "lo": 1.76,
+      "hi": 2.72,
+      "mult": 0.97,
+      "p_below": 62,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 10,
+      "rank_raw": 4,
+      "name": "Екзакта",
+      "n": 17,
+      "elections": 11,
+      "med_days": 9,
+      "pct_2026": 0,
+      "raw_mae": 2.3,
+      "late_mae": 1.73,
+      "adj_mae": 2.34,
+      "lo": 2.07,
+      "hi": 2.62,
+      "mult": 1.03,
+      "p_below": 37,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 11,
+      "rank_raw": 14,
+      "name": "Сова Харис",
+      "n": 28,
+      "elections": 13,
+      "med_days": 27,
+      "pct_2026": 18,
+      "raw_mae": 3.4,
+      "late_mae": 2.46,
+      "adj_mae": 2.35,
+      "lo": 2.11,
+      "hi": 2.59,
+      "mult": 1.03,
+      "p_below": 32,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 12,
+      "rank_raw": 5,
+      "name": "АФИС",
+      "n": 3,
+      "elections": 2,
+      "med_days": 11,
+      "pct_2026": 0,
+      "raw_mae": 2.43,
+      "late_mae": 2.51,
+      "adj_mae": 2.42,
+      "lo": 2.03,
+      "hi": 2.88,
+      "mult": 1.07,
+      "p_below": 30,
+      "tier": "mid"
+    },
+    {
+      "rank_adj": 13,
+      "rank_raw": 12,
+      "name": "Медиана",
+      "n": 20,
+      "elections": 12,
+      "med_days": 16,
+      "pct_2026": 0,
+      "raw_mae": 3.12,
+      "late_mae": 3.27,
+      "adj_mae": 2.55,
+      "lo": 2.27,
+      "hi": 2.86,
+      "mult": 1.12,
+      "p_below": 5,
+      "tier": "high"
+    },
+    {
+      "rank_adj": 14,
+      "rank_raw": 10,
+      "name": "Естат",
+      "n": 7,
+      "elections": 5,
+      "med_days": 15,
+      "pct_2026": 0,
+      "raw_mae": 2.83,
+      "late_mae": 2.85,
+      "adj_mae": 2.57,
+      "lo": 2.2,
+      "hi": 3.01,
+      "mult": 1.13,
+      "p_below": 10,
+      "tier": "high"
+    },
+    {
+      "rank_adj": 15,
+      "rank_raw": 15,
+      "name": "Барометър България",
+      "n": 14,
+      "elections": 4,
+      "med_days": 92,
+      "pct_2026": 0,
+      "raw_mae": 5.31,
+      "late_mae": 3.78,
+      "adj_mae": 3.31,
+      "lo": 2.87,
+      "hi": 3.78,
+      "mult": 1.45,
+      "p_below": 0,
+      "tier": "high"
+    }
+  ],
+  "industry_mean_mae": 2.27,
+  "variance_decomp": {
+    "election": 74.2,
+    "noise": 16.6,
+    "agency": 9.2
+  },
+  "house_bias": {
+    "cols": [
+      "ГЕРБ–СДС",
+      "ПП / ДБ / ПП–ДБ",
+      "БСП / БСП–ОЛ",
+      "ДПС / ДПС–НН",
+      "Възраждане",
+      "ИТН",
+      "Прогресивна БГ (2026)"
+    ],
+    "rows": [
+      {
+        "agency": "Маркет ЛИНКС",
+        "cells": [
+          [
+            -1.03,
+            45
+          ],
+          [
+            1.87,
+            44
+          ],
+          [
+            0.03,
+            45
+          ],
+          [
+            -0.83,
+            42
+          ],
+          [
+            -0.76,
+            36
+          ],
+          [
+            -0.52,
+            41
+          ],
+          [
+            -1.48,
+            4
+          ]
+        ]
+      },
+      {
+        "agency": "Алфа Рисърч",
+        "cells": [
+          [
+            -0.12,
+            38
+          ],
+          [
+            1.33,
+            35
+          ],
+          [
+            -0.21,
+            38
+          ],
+          [
+            -0.32,
+            37
+          ],
+          [
+            0.08,
+            25
+          ],
+          [
+            0.29,
+            32
+          ],
+          [
+            0.38,
+            4
+          ]
+        ]
+      },
+      {
+        "agency": "ЦАМ",
+        "cells": [
+          [
+            1.07,
+            9
+          ],
+          [
+            0.62,
+            9
+          ],
+          [
+            0.16,
+            9
+          ],
+          [
+            1.55,
+            9
+          ],
+          [
+            -0.23,
+            8
+          ],
+          [
+            -1.08,
+            9
+          ],
+          [
+            1.54,
+            2
+          ]
+        ]
+      },
+      {
+        "agency": "Мяра",
+        "cells": [
+          [
+            -0.14,
+            6
+          ],
+          [
+            -0.15,
+            6
+          ],
+          [
+            -0.18,
+            6
+          ],
+          [
+            -0.58,
+            6
+          ],
+          [
+            0.34,
+            6
+          ],
+          [
+            0.21,
+            6
+          ],
+          [
+            0.89,
+            3
+          ]
+        ]
+      },
+      {
+        "agency": "Тренд",
+        "cells": [
+          [
+            -0.58,
+            47
+          ],
+          [
+            -0.22,
+            43
+          ],
+          [
+            -0.19,
+            47
+          ],
+          [
+            -0.15,
+            47
+          ],
+          [
+            0.36,
+            33
+          ],
+          [
+            0.75,
+            40
+          ],
+          [
+            0.22,
+            3
+          ]
+        ]
+      },
+      {
+        "agency": "Галъп",
+        "cells": [
+          [
+            -0.83,
+            44
+          ],
+          [
+            -0.05,
+            40
+          ],
+          [
+            -0.26,
+            44
+          ],
+          [
+            0.92,
+            43
+          ],
+          [
+            0.16,
+            32
+          ],
+          [
+            0.38,
+            39
+          ],
+          [
+            -1.38,
+            3
+          ]
+        ]
+      },
+      {
+        "agency": "Екзакта",
+        "cells": [
+          [
+            0.97,
+            14
+          ],
+          [
+            -0.58,
+            12
+          ],
+          [
+            0.31,
+            14
+          ],
+          [
+            0.14,
+            14
+          ],
+          [
+            -0.07,
+            11
+          ],
+          [
+            0.47,
+            12
+          ],
+          null
+        ]
+      },
+      {
+        "agency": "Сова Харис",
+        "cells": [
+          [
+            1.47,
+            21
+          ],
+          [
+            -1.24,
+            21
+          ],
+          [
+            0.55,
+            21
+          ],
+          [
+            -0.74,
+            21
+          ],
+          [
+            0.05,
+            12
+          ],
+          [
+            0.2,
+            16
+          ],
+          [
+            1.07,
+            2
+          ]
+        ]
+      },
+      {
+        "agency": "Медиана",
+        "cells": [
+          [
+            -1.25,
+            17
+          ],
+          [
+            -3.29,
+            16
+          ],
+          [
+            0.96,
+            17
+          ],
+          [
+            -0.17,
+            17
+          ],
+          [
+            0.72,
+            11
+          ],
+          [
+            1.35,
+            13
+          ],
+          null
+        ]
+      },
+      {
+        "agency": "Барометър България",
+        "cells": [
+          [
+            6.99,
+            12
+          ],
+          [
+            -2.77,
+            12
+          ],
+          [
+            -0.08,
+            12
+          ],
+          [
+            1.95,
+            12
+          ],
+          [
+            -1.09,
+            5
+          ],
+          [
+            -4.71,
+            12
+          ],
+          null
+        ]
+      }
+    ],
+    "stability": {
+      "Алфа Рисърч|ПП / ДБ / ПП–ДБ": "2016–2021: +1,46 (n=15) → 2022–2026: +1,23 (n=20)",
+      "Маркет ЛИНКС|ПП / ДБ / ПП–ДБ": "2016–2021: +3,15 (n=15) → 2022–2026: +1,21 (n=29)",
+      "Медиана|ПП / ДБ / ПП–ДБ": "2016–2021: −2,78 (n=8) → 2022–2026: −3,81 (n=8)",
+      "Сова Харис|ПП / ДБ / ПП–ДБ": "2016–2021: −1,53 (n=11) → 2022–2026: −0,93 (n=10)",
+      "Галъп|ДПС / ДПС–НН": "2016–2021: +0,94 (n=19) → 2022–2026: +0,90 (n=24)",
+      "Сова Харис|ГЕРБ–СДС": "2016–2021: +1,83 (n=11) → 2022–2026: +1,06 (n=10)",
+      "Екзакта|ГЕРБ–СДС": "2016–2021: +0,65 (n=6) → 2022–2026: +1,21 (n=8)",
+      "Галъп|ГЕРБ–СДС": "2016–2021: −1,92 (n=19) → 2022–2026: −0,01 (n=25)",
+      "Маркет ЛИНКС|Възраждане": "2016–2021: +0,03 (n=6) → 2022–2026: −0,92 (n=30)",
+      "Медиана|БСП / БСП–ОЛ": "2016–2021: +1,13 (n=9) → 2022–2026: +0,77 (n=8)"
+    }
+  },
+  "horizon": [
+    {
+      "label": "0–7 дни",
+      "n": 60,
+      "mean": 1.99,
+      "median": 1.6,
+      "q25": 1.26,
+      "q75": 2.78
+    },
+    {
+      "label": "8–14 дни",
+      "n": 33,
+      "mean": 2.54,
+      "median": 1.97,
+      "q25": 1.39,
+      "q75": 3.22
+    },
+    {
+      "label": "15–30 дни",
+      "n": 48,
+      "mean": 2.87,
+      "median": 2.49,
+      "q25": 1.38,
+      "q75": 3.52
+    },
+    {
+      "label": "31–60 дни",
+      "n": 54,
+      "mean": 2.59,
+      "median": 2.57,
+      "q25": 1.51,
+      "q75": 3.43
+    },
+    {
+      "label": "61–120 дни",
+      "n": 28,
+      "mean": 2.82,
+      "median": 2.48,
+      "q25": 1.75,
+      "q75": 3.88
+    },
+    {
+      "label": "121+ дни",
+      "n": 84,
+      "mean": 3.66,
+      "median": 3.16,
+      "q25": 2.58,
+      "q75": 4.28
+    }
+  ],
+  "herding": [
+    {
+      "label": "Апр 2023 (НС)",
+      "short": "Апр 2023 (φ=0,35)",
+      "sd": 0.65,
+      "dist": 1.03,
+      "group": "herd",
+      "phi": 0.35,
+      "note": "Най-силното скупчване: SD 0,65 пр.п. при теоретично 1,16 пр.п."
+    },
+    {
+      "label": "Окт 2024 (НС)",
+      "short": "Окт 2024 (φ=0,53)",
+      "sd": 0.64,
+      "dist": 1.36,
+      "group": "herd",
+      "phi": 0.53,
+      "note": "Силно скупчване (SD 0,64 пр.п.), пропуск при ДПС–НН (−4,36 пр.п.)."
+    },
+    {
+      "label": "Юли 2021 (НС)",
+      "short": "Юли 2021 (φ=0,73)",
+      "sd": 0.84,
+      "dist": 1.6,
+      "group": "normal",
+      "phi": 0.73,
+      "note": "Нормален вот, близък консенсус."
+    },
+    {
+      "label": "Окт 2022 (НС)",
+      "short": "Окт 2022",
+      "sd": 1.0,
+      "dist": 1.11,
+      "group": "herd",
+      "phi": null,
+      "note": "Ниско разсейване и ниска грешка на консенсуса."
+    },
+    {
+      "label": "Юни 2024 (НС)",
+      "short": "Юни 2024",
+      "sd": 1.0,
+      "dist": 1.46,
+      "group": "herd",
+      "phi": null,
+      "note": "Тесен консенсус, но пропуснати Величие (−3,3) и ДПС (−4,0)."
+    },
+    {
+      "label": "Мар 2017 (НС)",
+      "short": "Мар 2017",
+      "sd": 1.42,
+      "dist": 1.76,
+      "group": "normal",
+      "phi": null,
+      "note": "Здравословно разсейване между агенциите."
+    },
+    {
+      "label": "Май 2019 (ЕП)",
+      "short": "Май 2019 (ЕП)",
+      "sd": 1.52,
+      "dist": 2.45,
+      "group": "normal",
+      "phi": null,
+      "note": "По-високо разсейване, общо отклонение при БСП и ДПС."
+    },
+    {
+      "label": "Ное 2021 (Пр. I)",
+      "short": "Ное 2021 (Пр. I)",
+      "sd": 1.4,
+      "dist": 3.16,
+      "group": "shock",
+      "phi": null,
+      "note": "Консенсус над 3 пр.п. встрани от ЦИК."
+    },
+    {
+      "label": "Ное 2021 (НС)",
+      "short": "Ное 2021 (НС)",
+      "sd": 1.36,
+      "dist": 4.24,
+      "group": "shock",
+      "phi": null,
+      "note": "Вълната на ПП (−11,1 пр.п.) изненада целия бранш."
+    },
+    {
+      "label": "Апр 2026 (НС)",
+      "short": "Апр 2026 (НС)",
+      "sd": 1.29,
+      "dist": 4.67,
+      "group": "shock",
+      "phi": null,
+      "note": "Прогресивна България (−11,4 пр.п.) — голям общ пропуск при SD 1,29."
+    },
+    {
+      "label": "Окт 2026 (Пр. I)",
+      "short": "Окт 2026 (Пр. I)",
+      "sd": 2.24,
+      "dist": 5.45,
+      "group": "shock",
+      "phi": null,
+      "note": "Масово надценяване на Йотова (+10,4 пр.п.) при ниска активност."
+    }
+  ],
+  "exit_history": [
+    {
+      "label": "Юли 2021",
+      "sub": "(НС)",
+      "pre14": 1.44,
+      "exit": 0.95,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Ное 2021",
+      "sub": "(НС)",
+      "pre14": 3.54,
+      "exit": 0.49,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Ное 2021",
+      "sub": "(Пр. I)",
+      "pre14": 2.29,
+      "exit": 0.5,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Ное 2021",
+      "sub": "(Балотаж)",
+      "pre14": 2.87,
+      "exit": 0.94,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Окт 2022",
+      "sub": "(НС)",
+      "pre14": 1.25,
+      "exit": 0.64,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Апр 2023*",
+      "sub": "(НС)",
+      "pre14": 1.0,
+      "exit": 0.68,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Юни 2024",
+      "sub": "(НС)",
+      "pre14": 1.25,
+      "exit": 1.24,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Окт 2024",
+      "sub": "(НС)",
+      "pre14": 1.42,
+      "exit": 0.77,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Апр 2026",
+      "sub": "(НС)",
+      "pre14": 2.47,
+      "exit": 1.21,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Окт 2026",
+      "sub": "(Пр. I)",
+      "pre14": 3.3,
+      "exit": 0.85,
+      "is_runoff_2026": false
+    },
+    {
+      "label": "Ное 2026",
+      "sub": "(Балотаж)",
+      "pre14": null,
+      "exit": 5.38,
+      "exit_3way": 4.12,
+      "is_runoff_2026": true
+    }
+  ],
+  "nov1_agencies": [
+    {
+      "name": "Алфа Рисърч",
+      "time": "19:00 ч.",
+      "exit_iot": 52.5,
+      "exit_gyu": 43.4,
+      "exit_nota": 4.1,
+      "exit20_iot": null,
+      "exit20_gyu": null,
+      "parallel_iot": 57.4,
+      "parallel_gyu": 39.6,
+      "err_total": -5.07,
+      "mae_2way": 4.57
+    },
+    {
+      "name": "Тренд",
+      "time": "19:00 ч.",
+      "exit_iot": 51.6,
+      "exit_gyu": 43.4,
+      "exit_nota": 5.0,
+      "exit20_iot": 51.4,
+      "exit20_gyu": 43.6,
+      "parallel_iot": 58.1,
+      "parallel_gyu": 38.9,
+      "err_total": -5.97,
+      "mae_2way": 5.0
+    },
+    {
+      "name": "Мяра",
+      "time": "19:00 ч.",
+      "exit_iot": 51.1,
+      "exit_gyu": 44.6,
+      "exit_nota": 4.3,
+      "exit20_iot": 51.0,
+      "exit20_gyu": 44.7,
+      "parallel_iot": 58.2,
+      "parallel_gyu": 38.6,
+      "err_total": -6.47,
+      "mae_2way": 5.92
+    },
+    {
+      "name": "Галъп",
+      "time": "19:30 ч.",
+      "exit_iot": 51.0,
+      "exit_gyu": 44.0,
+      "exit_nota": 5.0,
+      "exit20_iot": null,
+      "exit20_gyu": null,
+      "parallel_iot": null,
+      "parallel_gyu": null,
+      "err_total": -6.57,
+      "mae_2way": 5.63
+    },
+    {
+      "name": "Маркет ЛИНКС",
+      "time": "19:00 ч.",
+      "exit_iot": 50.7,
+      "exit_gyu": 44.0,
+      "exit_nota": 5.3,
+      "exit20_iot": null,
+      "exit20_gyu": null,
+      "parallel_iot": 56.6,
+      "parallel_gyu": 40.6,
+      "err_total": -6.87,
+      "mae_2way": 5.78
+    }
+  ],
+  "nov1_cik": {
+    "total_iot": 57.57,
+    "total_gyu": 39.48,
+    "total_nota": 2.95,
+    "domestic_iot": 58.53,
+    "domestic_gyu": 38.47,
+    "abroad_iot": 41.44,
+    "abroad_gyu": 56.36
+  }
+}

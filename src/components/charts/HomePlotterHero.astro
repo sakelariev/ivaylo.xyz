@@ -1,0 +1,762 @@
+---
+import PlotterFrame from '../PlotterFrame.astro';
+import agencyData from '../../data/agency-accuracy-2026/charts.json';
+import kyotoData from '../../data/kyoto-cherries.json';
+import grapeData from '../../data/burgundy-grapes.json';
+import redditPosts from '../../data/reddit-posts-ts.json';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'bg' } = Astro.props;
+const isEn = lang === 'en';
+
+const payload = JSON.stringify({
+  lang,
+  polls: agencyData.elections_over_time.map((e) => ({
+    idx: e.idx,
+    label: e.label,
+    n: e.n,
+    mae_all: e.mae_all,
+    mae_late: e.mae_late,
+    shock: e.shock,
+    note: e.note,
+    dots: e.dots.map((d) => d.mae),
+  })),
+  kyoto: kyotoData,
+  grapes: grapeData,
+  reddit: {
+    dates: redditPosts.dates,
+    bg: redditPosts.bg,
+    en: redditPosts.en,
+  },
+});
+---
+
+<PlotterFrame
+  figId="LAB.00"
+  title={isEn ? 'PLOTTER // DATA' : 'ПЛОТЕР // ДАННИ'}
+  caption={
+    isEn
+      ? 'Hover over the chart for exact values. All datasets come from the analyses below.'
+      : 'Плъзнете курсора върху графиката за точни стойности. Всички данни са от анализите по-долу.'
+  }
+  source="HP-7475A // SVG"
+  wide={false}
+>
+  <div slot="controls" class="lab-controls" id="hero-plotter-controls">
+    <button type="button" class="lab-btn active" data-dataset="polls" aria-pressed="true">
+      {isEn ? 'Polls (17–26)' : 'Агенции (17–26)'}
+    </button>
+    <button type="button" class="lab-btn" data-dataset="kyoto" aria-pressed="false">
+      {isEn ? 'Kyoto (812–2015)' : 'Киото (812–2015)'}
+    </button>
+    <button type="button" class="lab-btn" data-dataset="grapes" aria-pressed="false">
+      {isEn ? 'Burgundy (1354–2006)' : 'Бургундия (1354–2006)'}
+    </button>
+    <button type="button" class="lab-btn" data-dataset="reddit" aria-pressed="false">
+      r/bulgaria (08–23)
+    </button>
+    <button
+      type="button"
+      class="lab-btn"
+      id="hero-replot-btn"
+      title={isEn ? 'Redraw trend' : 'Преначертай тренда'}
+    >
+      ↻
+    </button>
+  </div>
+
+  <div class="hero-plot-meta mono">
+    <div id="hero-plot-title" class="hero-plot-subtitle">
+      {isEn
+        ? 'Accuracy of Bulgarian polling agencies across elections (MAE, pp)'
+        : 'Точност на българските социологически агенции по избори (MAE, пр.п.)'}
+    </div>
+    <div class="pen-legend" id="hero-plot-legend"></div>
+  </div>
+
+  <div class="svg-chart-wrap" id="hero-chart-wrap">
+    <svg
+      id="hero-plotter-svg"
+      class="svg-chart"
+      viewBox="0 0 720 310"
+      role="img"
+      aria-label={
+        isEn
+          ? 'Interactive plotter chart with datasets from blog analyses'
+          : 'Интерактивна плотер графика с данни от публикациите'
+      }
+    ></svg>
+    <div id="hero-tooltip" class="chart-tooltip"></div>
+  </div>
+
+  <div class="hero-plot-footer mono">
+    <span id="hero-stats">
+      {isEn
+        ? 'n = 304 polls · 13 elections (2017–2026)'
+        : 'n = 304 проучвания · 13 избора (2017–2026)'}
+    </span>
+    <a id="hero-post-link" href="/posts/2026-11-23-agency-accuracy-2016-2026/">
+      {isEn ? 'Read the polling analysis (BG) →' : 'Към анализа на агенциите →'}
+    </a>
+  </div>
+</PlotterFrame>
+
+<style>
+  .hero-plot-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.74rem;
+    color: var(--ink-secondary);
+  }
+
+  .hero-plot-subtitle {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .hero-plot-footer {
+    margin-top: 0.65rem;
+    padding-top: 0.55rem;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .hero-plot-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .hero-plot-footer a:hover {
+    text-decoration: underline;
+  }
+</style>
+
+<script define:vars={{ payload }}>
+  (function () {
+    const DATA = JSON.parse(payload);
+    const isEn = DATA.lang === 'en';
+    const svg = document.getElementById('hero-plotter-svg');
+    const wrap = document.getElementById('hero-chart-wrap');
+    const tooltip = document.getElementById('hero-tooltip');
+    const titleEl = document.getElementById('hero-plot-title');
+    const legendEl = document.getElementById('hero-plot-legend');
+    const statsEl = document.getElementById('hero-stats');
+    const linkEl = document.getElementById('hero-post-link');
+    const controls = document.getElementById('hero-plotter-controls');
+    const replotBtn = document.getElementById('hero-replot-btn');
+    if (!svg || !wrap || !tooltip) return;
+
+    const W = 720;
+    const H = 310;
+    const M = { top: 18, right: 24, bottom: 46, left: 58 };
+    const PW = W - M.left - M.right;
+    const PH = H - M.top - M.bottom;
+
+    const MONTHS = isEn
+      ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      : ['ян', 'фев', 'мар', 'апр', 'май', 'юни', 'юли', 'авг', 'сеп', 'окт', 'ное', 'дек'];
+
+    function doyToDate(doy) {
+      const d = new Date(2021, 0, Math.round(doy));
+      return isEn ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    }
+
+    function grapeDayToDate(dayOffset) {
+      const d = new Date(2021, 7, 31 + Math.round(dayOffset));
+      return isEn ? `${MONTHS[d.getMonth()]} ${d.getDate()}` : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    }
+
+    let currentMode = 'polls';
+
+    const SHORT_ELECTION_LABELS = isEn
+      ? ['Mar 17', 'May 19', 'Apr 21*', 'Jul 21', 'Nov 21 P', 'Nov 21 R1', 'Nov 21 R2', 'Oct 22', 'Apr 23', 'Jun 24', 'Oct 24', 'Apr 26', 'Oct 26']
+      : ['Мар 17', 'Май 19', 'Апр 21*', 'Юли 21', 'Ное 21 НС', 'Ное 21 П1', 'Ное 21 Б', 'Окт 22', 'Апр 23', 'Юни 24', 'Окт 24', 'Апр 26', 'Окт 26'];
+
+    function fmtNum(v, digits = 2) {
+      const s = v.toFixed(digits);
+      return isEn ? s : s.replace('.', ',');
+    }
+
+    function el(tag, attrs = {}, text) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function render(mode, animate = true) {
+      currentMode = mode;
+      svg.innerHTML = '';
+      tooltip.classList.remove('visible');
+
+      const gGrid = el('g', { class: 'plot-grid' });
+      const gPlot = el('g', { class: 'plot-main' });
+      const gAxes = el('g', { class: 'plot-axes' });
+      const gHover = el('g', { class: 'plot-hover', opacity: '0' });
+      svg.append(gGrid, gPlot, gAxes, gHover);
+
+      // Axes frame lines
+      gAxes.append(
+        el('line', { x1: M.left, y1: M.top, x2: M.left, y2: M.top + PH, stroke: 'var(--border-strong)', 'stroke-width': 1.2 }),
+        el('line', { x1: M.left, y1: M.top + PH, x2: M.left + PW, y2: M.top + PH, stroke: 'var(--border-strong)', 'stroke-width': 1.2 })
+      );
+
+      let hoverHandler = null;
+
+      if (mode === 'polls') {
+        const elections = DATA.polls;
+        const n = elections.length;
+        const yMax = 6.5;
+
+        const sx = (i) => M.left + 16 + (i / (n - 1)) * (PW - 32);
+        const sy = (v) => M.top + PH - (Math.min(v, yMax) / yMax) * PH;
+
+        const bandStep = (PW - 32) / (n - 1);
+        const xStab0 = sx(7) - bandStep * 0.48;
+        const xStab1 = sx(10) + bandStep * 0.48;
+        const xShk0 = sx(11) - bandStep * 0.48;
+        const xShk1 = sx(12) + bandStep * 0.45;
+
+        gGrid.append(
+          el('rect', {
+            x: xStab0,
+            y: M.top,
+            width: xStab1 - xStab0,
+            height: PH,
+            fill: 'var(--pen-teal-soft)',
+            opacity: 0.55,
+          }),
+          el('rect', {
+            x: xShk0,
+            y: M.top,
+            width: xShk1 - xShk0,
+            height: PH,
+            fill: 'var(--pen-rust-soft)',
+            opacity: 0.6,
+          }),
+          el('text', {
+            x: (xStab0 + xStab1) / 2,
+            y: M.top + 14,
+            'text-anchor': 'middle',
+            fill: 'var(--pen-teal)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9.2,
+            'font-weight': 600,
+          }, isEn ? '2022–2024: stable (avg 1.21)' : '2022–2024: стабилност (ср. 1,21)'),
+          el('text', {
+            x: (xShk0 + xShk1) / 2,
+            y: M.top + 14,
+            'text-anchor': 'middle',
+            fill: 'var(--pen-rust)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 9.2,
+            'font-weight': 600,
+          }, isEn ? '2026: shocks' : '2026: шокове')
+        );
+
+        [0, 1, 2, 3, 4, 5, 6].forEach((t) => {
+          const y = sy(t);
+          gGrid.append(el('line', { x1: M.left, y1: y, x2: M.left + PW, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 3' }));
+          gAxes.append(el('line', { x1: M.left - 4, y1: y, x2: M.left, y2: y, stroke: 'var(--border-strong)' }));
+          gAxes.append(el('text', {
+            x: M.left - 8,
+            y: y + 3.5,
+            'text-anchor': 'end',
+            fill: 'var(--ink-muted)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 10,
+          }, `${t}`));
+        });
+
+        gAxes.append(el('text', {
+          x: 14,
+          y: M.top + PH / 2,
+          'text-anchor': 'middle',
+          fill: 'var(--ink-muted)',
+          'font-family': 'var(--font-mono)',
+          'font-size': 9.5,
+          transform: `rotate(-90, 14, ${M.top + PH / 2})`,
+        }, isEn ? 'MAE (pp)' : 'MAE (пр.п.)'));
+
+        elections.forEach((e, i) => {
+          const x = sx(i);
+          gAxes.append(el('line', { x1: x, y1: M.top + PH, x2: x, y2: M.top + PH + 4, stroke: 'var(--border-strong)' }));
+          gAxes.append(el('text', {
+            x,
+            y: M.top + PH + 14,
+            'text-anchor': 'end',
+            fill: e.shock ? 'var(--pen-rust)' : 'var(--ink-muted)',
+            'font-family': 'var(--font-mono)',
+            'font-size': 8.6,
+            'font-weight': e.shock ? 600 : 400,
+            transform: `rotate(-26, ${x}, ${M.top + PH + 14})`,
+          }, SHORT_ELECTION_LABELS[i] || e.label));
+        });
+
+        elections.forEach((e, ei) => {
+          const cxBase = sx(ei);
+          e.dots.forEach((mae, di) => {
+            const seed = Math.sin((ei + 1) * 97.3 + (di + 1) * 31.7) * 43758.5453;
+            const frac = seed - Math.floor(seed);
+            const jx = (frac - 0.5) * 14;
+            gPlot.append(el('circle', {
+              cx: (cxBase + jx).toFixed(1),
+              cy: sy(mae).toFixed(1),
+              r: 2.0,
+              fill: 'var(--ink-muted)',
+              opacity: 0.34,
+            }));
+          });
+        });
+
+        const allPathD = elections
+          .map((e, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(e.mae_all).toFixed(1)}`)
+          .join(' ');
+        gPlot.append(el('path', {
+          d: allPathD,
+          fill: 'none',
+          stroke: 'var(--ink-muted)',
+          'stroke-width': 1.4,
+          'stroke-dasharray': '4 3',
+          opacity: 0.85,
+        }));
+
+        const lateSegments = [];
+        let seg = [];
+        elections.forEach((e, i) => {
+          if (e.mae_late !== null) {
+            seg.push({ x: sx(i), y: sy(e.mae_late) });
+          } else if (seg.length) {
+            lateSegments.push(seg);
+            seg = [];
+          }
+        });
+        if (seg.length) lateSegments.push(seg);
+
+        lateSegments.forEach((ptsSeg) => {
+          const d = ptsSeg.map((p, k) => `${k === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+          const node = el('path', {
+            d,
+            fill: 'none',
+            stroke: 'var(--pen-blue)',
+            'stroke-width': 2.3,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          });
+          gPlot.append(node);
+          if (animate) {
+            const len = Math.ceil(node.getTotalLength());
+            node.style.setProperty('--path-len', String(len));
+            node.classList.add('pen-animate');
+          }
+        });
+
+        const labelIndices = new Set([0, 2, 4, 8, 11, 12]);
+        elections.forEach((e, i) => {
+          const cx = sx(i);
+          const val = e.mae_late !== null ? e.mae_late : e.mae_all;
+          const cy = sy(val);
+          const color = e.shock ? 'var(--pen-rust)' : 'var(--pen-blue)';
+
+          if (e.mae_late === null) {
+            const r = 4.6;
+            gPlot.append(el('polygon', {
+              points: `${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`,
+              fill: color,
+              stroke: 'var(--bg-elevated)',
+              'stroke-width': 1.5,
+            }));
+          } else {
+            gPlot.append(el('circle', {
+              cx,
+              cy,
+              r: e.shock ? 4.4 : 3.8,
+              fill: color,
+              stroke: 'var(--bg-elevated)',
+              'stroke-width': 1.5,
+            }));
+          }
+
+          if (labelIndices.has(i)) {
+            const below = i === 8 || i === 11;
+            const yLbl = below ? cy + 14 : cy - 9;
+            gPlot.append(el('text', {
+              x: cx,
+              y: yLbl,
+              'text-anchor': i === 12 ? 'end' : 'middle',
+              fill: color,
+              'font-family': 'var(--font-mono)',
+              'font-size': 9.4,
+              'font-weight': 700,
+              'paint-order': 'stroke',
+              stroke: 'var(--bg-elevated)',
+              'stroke-width': 3.5,
+              'stroke-linejoin': 'round',
+            }, fmtNum(val, 2)));
+          }
+        });
+
+        const nov21 = elections[4];
+        gPlot.append(el('text', {
+          x: sx(4),
+          y: sy(nov21.mae_late) - 22,
+          'text-anchor': 'middle',
+          fill: 'var(--pen-rust)',
+          'font-family': 'var(--font-mono)',
+          'font-size': 8.6,
+          'font-weight': 600,
+          'paint-order': 'stroke',
+          stroke: 'var(--bg-elevated)',
+          'stroke-width': 3.5,
+        }, isEn ? 'PP −11.1' : 'ПП −11,1'));
+
+        const oct26 = elections[12];
+        gPlot.append(el('text', {
+          x: sx(12) + 8,
+          y: sy(oct26.mae_late) - 24,
+          'text-anchor': 'end',
+          fill: 'var(--pen-rust)',
+          'font-family': 'var(--font-mono)',
+          'font-size': 8.6,
+          'font-weight': 600,
+          'paint-order': 'stroke',
+          stroke: 'var(--bg-elevated)',
+          'stroke-width': 3.5,
+        }, isEn ? 'Yotova +10.4' : 'Йотова +10,4'));
+
+        const vLine = el('line', { x1: 0, y1: M.top, x2: 0, y2: M.top + PH, stroke: 'var(--ink-muted)', 'stroke-dasharray': '3 3', 'stroke-width': 1 });
+        const focusDot = el('circle', { r: 5.5, fill: 'var(--pen-rust)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.8 });
+        gHover.append(vLine, focusDot);
+
+        titleEl.textContent = isEn
+          ? 'Accuracy of Bulgarian polling agencies (2017–2026)'
+          : 'Точност на българските социологически агенции (2017–2026)';
+        legendEl.innerHTML = isEn
+          ? `
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-blue)"></span>≤14 days</span>
+            <span class="pen-item"><span class="pen-dot" style="background:var(--pen-rust)"></span>Shock</span>
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--ink-muted);opacity:0.65"></span>All polls</span>
+          `
+          : `
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-blue)"></span>≤14 дни</span>
+            <span class="pen-item"><span class="pen-dot" style="background:var(--pen-rust)"></span>Шок</span>
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--ink-muted);opacity:0.65"></span>Всички</span>
+          `;
+        statsEl.textContent = isEn
+          ? 'n = 304 polls · 13 elections · 74.2% of variance comes from the election itself'
+          : 'n = 304 проучвания · 13 избора · 74,2% от грешката е от самите избори';
+        linkEl.href = '/posts/2026-11-23-agency-accuracy-2016-2026/';
+        linkEl.textContent = isEn
+          ? 'Read the polling analysis (BG) →'
+          : 'Към статията за социологическите агенции →';
+
+        hoverHandler = (mx) => {
+          let bestIdx = 0;
+          let minD = Infinity;
+          elections.forEach((_, i) => {
+            const d = Math.abs(sx(i) - mx);
+            if (d < minD) { minD = d; bestIdx = i; }
+          });
+          const e = elections[bestIdx];
+          const cx = sx(bestIdx);
+          const val = e.mae_late !== null ? e.mae_late : e.mae_all;
+          const cy = sy(val);
+          vLine.setAttribute('x1', cx);
+          vLine.setAttribute('x2', cx);
+          focusDot.setAttribute('cx', cx);
+          focusDot.setAttribute('cy', cy);
+          focusDot.setAttribute('fill', e.shock ? 'var(--pen-rust)' : 'var(--pen-blue)');
+          gHover.setAttribute('opacity', '1');
+          const lateLine = e.mae_late !== null
+            ? (isEn ? `≤14 days: <strong>${fmtNum(e.mae_late)} pp</strong>` : `≤14 дни: <strong>${fmtNum(e.mae_late)} пр.п.</strong>`)
+            : (isEn ? `≤14 days: <em>no polls ≤33d</em>` : `≤14 дни: <em>няма анкети ≤33 д.</em>`);
+          tooltip.innerHTML = isEn
+            ? `<strong>${SHORT_ELECTION_LABELS[bestIdx]}</strong> (n=${e.n})<br>${lateLine} · All: <strong>${fmtNum(e.mae_all)}</strong>`
+            : `<strong>${e.label}</strong> (n=${e.n})<br>${lateLine} · Всички: <strong>${fmtNum(e.mae_all)}</strong><br><span style="opacity:0.85">${e.note}</span>`;
+          positionTooltip(cx, cy);
+        };
+      } else if (mode === 'kyoto' || mode === 'grapes') {
+        const isKyoto = mode === 'kyoto';
+        const pts = isKyoto
+          ? DATA.kyoto.blossom.map((d) => ({ x: d.year, y: d.doy }))
+          : DATA.grapes.harvest.map((d) => ({ x: d.year, y: d.day }));
+        const smooth = isKyoto
+          ? DATA.kyoto.smooth.map((d) => ({ x: d.year, y: d.doy }))
+          : DATA.grapes.smooth.map((d) => ({ x: d.year, y: d.day }));
+
+        const xMin = isKyoto ? 800 : 1350;
+        const xMax = isKyoto ? 2020 : 2010;
+        const yMin = isKyoto ? 82 : -10;
+        const yMax = isKyoto ? 128 : 58;
+
+        const sx = (v) => M.left + ((v - xMin) / (xMax - xMin)) * PW;
+        const sy = (v) => M.top + PH - ((v - yMin) / (yMax - yMin)) * PH;
+
+        const yTicks = isKyoto ? [90, 100, 110, 120] : [0, 15, 30, 45];
+        const xTicks = isKyoto ? [800, 1000, 1200, 1400, 1600, 1800, 2000] : [1400, 1500, 1600, 1700, 1800, 1900, 2000];
+
+        yTicks.forEach((t) => {
+          const y = sy(t);
+          gGrid.append(el('line', { x1: M.left, y1: y, x2: M.left + PW, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 3' }));
+          gAxes.append(el('line', { x1: M.left - 4, y1: y, x2: M.left, y2: y, stroke: 'var(--border-strong)' }));
+          gAxes.append(el('text', {
+            x: M.left - 8, y: y + 3.5, 'text-anchor': 'end', fill: 'var(--ink-muted)',
+            'font-family': 'var(--font-mono)', 'font-size': 10.5
+          }, isKyoto ? doyToDate(t) : grapeDayToDate(t)));
+        });
+
+        xTicks.forEach((t) => {
+          const x = sx(t);
+          gGrid.append(el('line', { x1: x, y1: M.top, x2: x, y2: M.top + PH, stroke: 'var(--grid-line)' }));
+          gAxes.append(el('line', { x1: x, y1: M.top + PH, x2: x, y2: M.top + PH + 4, stroke: 'var(--border-strong)' }));
+          gAxes.append(el('text', {
+            x, y: M.top + PH + 18, 'text-anchor': 'middle', fill: 'var(--ink-muted)',
+            'font-family': 'var(--font-mono)', 'font-size': 10.5
+          }, String(t)));
+        });
+
+        const dotColor = isKyoto ? 'var(--pen-rust)' : 'var(--pen-blue)';
+        const lineColor = isKyoto ? 'var(--pen-teal)' : 'var(--pen-amber)';
+
+        pts.forEach((p) => {
+          gPlot.append(el('circle', {
+            cx: sx(p.x).toFixed(1),
+            cy: sy(p.y).toFixed(1),
+            r: 2.1,
+            fill: dotColor,
+            opacity: 0.42,
+          }));
+        });
+
+        const dPath = smooth.map((p, i) => `${i === 0 ? 'M' : 'L'}${sx(p.x).toFixed(1)},${sy(p.y).toFixed(1)}`).join(' ');
+        const pathNode = el('path', {
+          d: dPath,
+          fill: 'none',
+          stroke: lineColor,
+          'stroke-width': 2.4,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round',
+        });
+        gPlot.append(pathNode);
+        if (animate) {
+          const len = Math.ceil(pathNode.getTotalLength());
+          pathNode.style.setProperty('--path-len', String(len));
+          pathNode.classList.add('pen-animate');
+        }
+
+        if (isKyoto) {
+          const last = pts[pts.length - 1];
+          gPlot.append(el('circle', {
+            cx: sx(last.x), cy: sy(last.y), r: 4.8,
+            fill: 'none', stroke: 'var(--pen-rust)', 'stroke-width': 1.6
+          }));
+          gPlot.append(el('text', {
+            x: sx(last.x) - 8, y: sy(last.y) - 9, 'text-anchor': 'end',
+            fill: 'var(--pen-rust)', 'font-family': 'var(--font-mono)', 'font-size': 10, 'font-weight': 600,
+            'paint-order': 'stroke', stroke: 'var(--bg-elevated)', 'stroke-width': 4, 'stroke-linejoin': 'round'
+          }, isEn ? '2015 · Apr 4' : '2015 · 4 апр'));
+        }
+
+        const vLine = el('line', { x1: 0, y1: M.top, x2: 0, y2: M.top + PH, stroke: 'var(--ink-muted)', 'stroke-dasharray': '3 3', 'stroke-width': 1 });
+        const focusDot = el('circle', { r: 4.5, fill: dotColor, stroke: 'var(--bg-elevated)', 'stroke-width': 1.8 });
+        gHover.append(vLine, focusDot);
+
+        titleEl.textContent = isKyoto
+          ? (isEn ? 'Kyoto cherry blossom peak dates (812–2015)' : 'Цъфтеж на японските вишни в Киото (812–2015)')
+          : (isEn ? 'Burgundy grape harvest dates (1354–2006)' : 'Дата на гроздобера в Бургундия (1354–2006)');
+        legendEl.innerHTML = isEn
+          ? `
+            <span class="pen-item"><span class="pen-dot" style="background:${dotColor}"></span>Annual observation</span>
+            <span class="pen-item"><span class="pen-swatch" style="background:${lineColor}"></span>LOESS trend</span>
+          `
+          : `
+            <span class="pen-item"><span class="pen-dot" style="background:${dotColor}"></span>Годишно наблюдение</span>
+            <span class="pen-item"><span class="pen-swatch" style="background:${lineColor}"></span>LOESS тренд</span>
+          `;
+        statsEl.textContent = isKyoto
+          ? (isEn ? `n = ${pts.length} years · earlier blooms in the 21st century` : `n = ${pts.length} години · ранен цъфтеж през XXI век`)
+          : (isEn ? `n = ${pts.length} harvests · sharp shift earlier after 1940` : `n = ${pts.length} реколти · рязко изтегляне след 1940 г.`);
+        linkEl.href = '/posts/2021-07-04-cherry-grape/';
+        linkEl.textContent = isEn
+          ? 'Read "Cherries & Grapes" (BG) →'
+          : 'Към статията „За черешите и гроздето“ →';
+
+        hoverHandler = (mx) => {
+          const yearEst = xMin + ((mx - M.left) / PW) * (xMax - xMin);
+          let best = pts[0];
+          let minD = Infinity;
+          for (const p of pts) {
+            const diff = Math.abs(p.x - yearEst);
+            if (diff < minD) { minD = diff; best = p; }
+          }
+          const cx = sx(best.x);
+          const cy = sy(best.y);
+          vLine.setAttribute('x1', cx);
+          vLine.setAttribute('x2', cx);
+          focusDot.setAttribute('cx', cx);
+          focusDot.setAttribute('cy', cy);
+          gHover.setAttribute('opacity', '1');
+          const lbl = isKyoto ? (isEn ? 'Peak bloom' : 'Цъфтеж') : (isEn ? 'Harvest' : 'Гроздобер');
+          tooltip.innerHTML = `<strong>${isEn ? best.x : `${best.x} г.`}</strong><br>${lbl}: <strong>${isKyoto ? doyToDate(best.y) : grapeDayToDate(best.y)}</strong>`;
+          positionTooltip(cx, cy);
+        };
+      } else {
+        const dates = DATA.reddit.dates;
+        const bg = DATA.reddit.bg;
+        const en = DATA.reddit.en;
+        const n = dates.length;
+        const yMax = 3000;
+
+        const sx = (i) => M.left + (i / (n - 1)) * PW;
+        const sy = (v) => M.top + PH - (v / yMax) * PH;
+
+        [0, 1000, 2000, 3000].forEach((t) => {
+          const y = sy(t);
+          gGrid.append(el('line', { x1: M.left, y1: y, x2: M.left + PW, y2: y, stroke: 'var(--border)', 'stroke-dasharray': '2 3' }));
+          gAxes.append(el('line', { x1: M.left - 4, y1: y, x2: M.left, y2: y, stroke: 'var(--border-strong)' }));
+          gAxes.append(el('text', {
+            x: M.left - 8, y: y + 3.5, 'text-anchor': 'end', fill: 'var(--ink-muted)',
+            'font-family': 'var(--font-mono)', 'font-size': 10.5
+          }, t === 0 ? '0' : `${t / 1000}k`));
+        });
+
+        [2009, 2012, 2015, 2018, 2020, 2023].forEach((yr) => {
+          const idx = dates.findIndex((d) => d.startsWith(`${yr}-`));
+          if (idx < 0) return;
+          const x = sx(idx);
+          gGrid.append(el('line', { x1: x, y1: M.top, x2: x, y2: M.top + PH, stroke: 'var(--grid-line)' }));
+          gAxes.append(el('line', { x1: x, y1: M.top + PH, x2: x, y2: M.top + PH + 4, stroke: 'var(--border-strong)' }));
+          gAxes.append(el('text', {
+            x, y: M.top + PH + 18, 'text-anchor': 'middle', fill: 'var(--ink-muted)',
+            'font-family': 'var(--font-mono)', 'font-size': 10.5
+          }, String(yr)));
+        });
+
+        const covidIdx = dates.indexOf('2020-03');
+        if (covidIdx >= 0) {
+          const cx = sx(covidIdx);
+          gPlot.append(el('line', {
+            x1: cx, y1: M.top, x2: cx, y2: M.top + PH,
+            stroke: 'var(--pen-amber)', 'stroke-dasharray': '4 3', 'stroke-width': 1.3
+          }));
+          gPlot.append(el('text', {
+            x: cx - 6, y: M.top + 14, 'text-anchor': 'end',
+            fill: 'var(--pen-amber)', 'font-family': 'var(--font-mono)', 'font-size': 10, 'font-weight': 600
+          }, isEn ? 'COVID-19 (Mar 2020)' : 'COVID-19 (мар 2020)'));
+        }
+
+        const pathBg = bg.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+        const pathEn = en.map((v, i) => `${i === 0 ? 'M' : 'L'}${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' ');
+
+        const pEnNode = el('path', { d: pathEn, fill: 'none', stroke: 'var(--pen-blue)', 'stroke-width': 1.8, opacity: 0.85 });
+        const pBgNode = el('path', { d: pathBg, fill: 'none', stroke: 'var(--pen-teal)', 'stroke-width': 2.3 });
+        gPlot.append(pEnNode, pBgNode);
+
+        if (animate) {
+          [pEnNode, pBgNode].forEach((p) => {
+            const len = Math.ceil(p.getTotalLength());
+            p.style.setProperty('--path-len', String(len));
+            p.classList.add('pen-animate');
+          });
+        }
+
+        const vLine = el('line', { x1: 0, y1: M.top, x2: 0, y2: M.top + PH, stroke: 'var(--ink-muted)', 'stroke-dasharray': '3 3' });
+        const dBg = el('circle', { r: 4, fill: 'var(--pen-teal)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.6 });
+        const dEn = el('circle', { r: 3.5, fill: 'var(--pen-blue)', stroke: 'var(--bg-elevated)', 'stroke-width': 1.6 });
+        gHover.append(vLine, dEn, dBg);
+
+        titleEl.textContent = isEn
+          ? 'Monthly submissions on r/bulgaria: Bulgarian vs English'
+          : 'Месечни публикации в r/bulgaria: Български vs Английски';
+        legendEl.innerHTML = isEn
+          ? `
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-teal)"></span>Bulgarian</span>
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-blue)"></span>English</span>
+          `
+          : `
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-teal)"></span>Български</span>
+            <span class="pen-item"><span class="pen-swatch" style="background:var(--pen-blue)"></span>Английски</span>
+          `;
+        statsEl.textContent = isEn ? 'n = 82,052 submissions · 2008–2023' : 'n = 82,052 теми · 2008–2023';
+        linkEl.href = '/posts/2024-04-11-reddit-analysis/';
+        linkEl.textContent = isEn ? 'Read the r/bulgaria analysis (BG) →' : 'Към анализа на r/bulgaria →';
+
+        hoverHandler = (mx) => {
+          const raw = ((mx - M.left) / PW) * (n - 1);
+          const idx = Math.max(0, Math.min(n - 1, Math.round(raw)));
+          const cx = sx(idx);
+          vLine.setAttribute('x1', cx);
+          vLine.setAttribute('x2', cx);
+          dBg.setAttribute('cx', cx);
+          dBg.setAttribute('cy', sy(bg[idx]));
+          dEn.setAttribute('cx', cx);
+          dEn.setAttribute('cy', sy(en[idx]));
+          gHover.setAttribute('opacity', '1');
+          const loc = isEn ? 'en-US' : 'bg-BG';
+          tooltip.innerHTML = `<strong>${dates[idx]}</strong><br>BG: <strong>${bg[idx].toLocaleString(loc)}</strong> · EN: <strong>${en[idx].toLocaleString(loc)}</strong>`;
+          positionTooltip(cx, sy(Math.max(bg[idx], en[idx])));
+        };
+      }
+
+      const overlay = el('rect', {
+        x: M.left, y: M.top, width: PW, height: PH,
+        fill: 'transparent', style: 'cursor: crosshair;'
+      });
+      svg.append(overlay);
+
+      overlay.addEventListener('pointermove', (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const mx = ((ev.clientX - rect.left) / rect.width) * W;
+        if (hoverHandler) hoverHandler(mx);
+      });
+
+      overlay.addEventListener('pointerleave', () => {
+        gHover.setAttribute('opacity', '0');
+        tooltip.classList.remove('visible');
+      });
+    }
+
+    function positionTooltip(svgX, svgY) {
+      const rect = svg.getBoundingClientRect();
+      const px = (svgX / W) * rect.width;
+      const py = (svgY / H) * rect.height;
+      tooltip.classList.add('visible');
+      const tw = tooltip.offsetWidth;
+      const left = px + 14 + tw > rect.width ? px - tw - 14 : px + 14;
+      const top = Math.max(8, py - 24);
+      tooltip.style.left = `${Math.max(6, left)}px`;
+      tooltip.style.top = `${top}px`;
+    }
+
+    controls?.querySelectorAll('[data-dataset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        controls.querySelectorAll('[data-dataset]').forEach((b) => {
+          b.classList.remove('active');
+          b.setAttribute('aria-pressed', 'false');
+        });
+        btn.classList.add('active');
+        btn.setAttribute('aria-pressed', 'true');
+        render(btn.getAttribute('data-dataset'), true);
+      });
+    });
+
+    replotBtn?.addEventListener('click', () => render(currentMode, true));
+
+    render('polls', true);
+  })();
+</script>

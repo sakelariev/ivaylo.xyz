@@ -1,0 +1,139 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { UI, fmtDate, getProjectUrl, localePrefix, type Lang } from '../i18n/ui';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+  lang: Lang;
+  translation: CollectionEntry<'projects'> | null;
+}
+
+const { project, lang, translation } = Astro.props;
+const { Content } = await render(project);
+
+const t = UI[lang].projectDetail;
+const prefix = localePrefix(lang);
+const otherLang: Lang = lang === 'bg' ? 'en' : 'bg';
+const altUrl = translation ? getProjectUrl(translation) : undefined;
+const switchUrl = translation ? getProjectUrl(translation) : `${localePrefix(otherLang)}/projects/`;
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={project.data.description}
+  ogImage={project.data.preview}
+  lang={lang}
+  altUrl={altUrl}
+  switchUrl={switchUrl}
+>
+  <article class="shell">
+    <header class="project-header">
+      <div class="article-kicker mono">
+        <a href={`${prefix}/projects/`} class="back-link">{t.backLink}</a>
+        <span>/</span>
+        <span class="kicker-id">{project.data.codeId || 'PRJ'}</span>
+        <span>/</span>
+        <time datetime={fmtDate(project.data.date)}>{fmtDate(project.data.date)}</time>
+        {translation && (
+          <>
+            <span>/</span>
+            <a href={getProjectUrl(translation)} class="translation-link">
+              {t.readTranslation}
+            </a>
+          </>
+        )}
+      </div>
+
+      <h1>{project.data.title}</h1>
+      <p class="project-desc">{project.data.description}</p>
+
+      <div class="project-meta-row">
+        <div class="stack-tags">
+          {project.data.stack.map((s) => (
+            <span class="tag">{s}</span>
+          ))}
+        </div>
+        <div class="ext-links mono">
+          {project.data.github && (
+            <a href={project.data.github} target="_blank" rel="noopener" class="lab-btn" style="text-decoration:none;">
+              GitHub ↗
+            </a>
+          )}
+          {project.data.huggingface && (
+            <a href={project.data.huggingface} target="_blank" rel="noopener" class="lab-btn" style="text-decoration:none;">
+              HuggingFace ↗
+            </a>
+          )}
+        </div>
+      </div>
+    </header>
+
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .project-header {
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .article-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    margin-bottom: 0.85rem;
+  }
+
+  .back-link {
+    color: var(--ink-secondary);
+    text-decoration: none;
+  }
+
+  .back-link:hover {
+    color: var(--accent);
+  }
+
+  .translation-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .translation-link:hover {
+    text-decoration: underline;
+  }
+
+  .kicker-id {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .project-desc {
+    font-size: 1.02rem;
+    line-height: 1.62;
+    color: var(--ink-secondary);
+    margin: 0.65rem 0 1.1rem;
+  }
+
+  .project-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .stack-tags,
+  .ext-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+</style>

@@ -1,0 +1,87 @@
+---
+import { UI, localePrefix, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang?: Lang;
+}
+
+const { lang = 'bg' } = Astro.props;
+const t = UI[lang];
+const rssPath = `${localePrefix(lang)}/rss.xml`;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="shell">
+    <div class="footer-rule" aria-hidden="true"></div>
+    <div class="footer-grid">
+      <div class="footer-left">
+        <div class="mono footer-copy">© {year} {t.author} · ivaylo.xyz</div>
+        <p class="footer-license">
+          {t.footer.licensePrefix}{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.
+          {' '}{t.footer.builtWith}
+        </p>
+      </div>
+      <div class="footer-links mono">
+        <a href="https://github.com/sakelariev" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://huggingface.co/sakelariev" target="_blank" rel="noopener">HuggingFace</a>
+        <a href="https://twitter.com/sakelariev" target="_blank" rel="noopener">X / Twitter</a>
+        <a href={rssPath}>RSS</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-bottom: 2.5rem;
+  }
+
+  .footer-rule {
+    border-top: 1px solid var(--border);
+    margin-bottom: 1.25rem;
+  }
+
+  .footer-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem 2rem;
+  }
+
+  .footer-copy {
+    font-size: 0.76rem;
+    color: var(--ink-secondary);
+    font-weight: 500;
+  }
+
+  .footer-license {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin: 0.35rem 0 0;
+    max-width: 46ch;
+  }
+
+  .footer-license a {
+    color: var(--ink-secondary);
+    text-decoration-color: var(--border-strong);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    font-size: 0.76rem;
+  }
+
+  .footer-links a {
+    color: var(--ink-muted);
+    text-decoration: none;
+  }
+
+  .footer-links a:hover {
+    color: var(--accent);
+  }
+</style>
